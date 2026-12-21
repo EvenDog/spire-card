@@ -2,7 +2,7 @@
 // and adds the right controls for that type of device.
 import { html, LitElement, nothing, type PropertyValues } from "lit";
 import {timerFor} from "./timer";
-import {surface,surfaceCSS,Gestures,buzz} from "./experience";
+import {surface,surfaceCSS,Gestures,buzz,backdrop} from "./experience";
 import { LiveSlider } from "./live-slider";
 import { cardForm, matchesDomain, registerCard } from "./editor";
 
@@ -29,12 +29,16 @@ class SpireCard extends LitElement {
   static properties = {
     hass: { attribute: false },
     config: { state: true },
+    failedArt: { state: true },
   };
 
   // "declare" gives TypeScript the types without creating new class fields.
   // Ordinary fields would replace the watched ones, and Lit would miss changes.
   declare hass?: HomeAssistant;
   private declare config?: SpireCardConfig;
+  // The address of album artwork that failed to load, so the card can show the
+  // background icon instead. A new address is tried again.
+  private declare failedArt?: string;
 
   /**
    * Returns starter settings when someone adds the card from HA's card picker.
@@ -98,7 +102,7 @@ class SpireCard extends LitElement {
    */
   protected shouldUpdate(changed: PropertyValues): boolean {
     const previousHass = changed.get("hass") as HomeAssistant | undefined;
-    if (changed.has("config") || !previousHass || !this.hass || !this.config) {
+    if (changed.has("config") || changed.has("failedArt") || !previousHass || !this.hass || !this.config) {
       return true;
     }
 
@@ -108,6 +112,7 @@ class SpireCard extends LitElement {
     return (
       previousHass.connection !== this.hass.connection ||
       previousHass.config !== this.hass.config ||
+      previousHass.themes !== this.hass.themes ||
       previousHass.states[entityId] !== this.hass.states[entityId] ||
       previousHass.formatEntityState !== this.hass.formatEntityState
     );
@@ -138,8 +143,9 @@ class SpireCard extends LitElement {
     return html`
       <ha-card class=${config.layout??"standard"} style=${surface(config)}
         @click=${()=>buzz(config)}>
-        ${art ? html`<img class="blur" alt="" referrerpolicy="no-referrer" src=${art}
-          @error=${hideImage} @load=${showImage}>`:nothing}
+        ${art && art!==this.failedArt ? html`<img class="blur" alt="" referrerpolicy="no-referrer" src=${art}
+          @error=${()=>{this.failedArt=art}} @load=${showImage}>`
+          :backdrop(this.hass,entity,config.icon,["on","playing"].includes(entity.state))}
         <div class="content" style=${glow?"background:linear-gradient(115deg,color-mix(in srgb,"+
           rgb+" "+amount+"%,transparent),transparent)":""}>
           ${this.actions.button(config,this.hass,entity,html`

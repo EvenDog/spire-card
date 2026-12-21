@@ -53,7 +53,7 @@ export function cardForm(domain?: Domain) {
     ],
     computeLabel: ({name,label}: {name: string;label?:string}) => label ?? labels[name],
     computeHelper: ({name}: {name: string}) =>
-      name === "icon" && domain === "light" ? "Choose the power button icon or clear it to use the light’s own icon." :
+      name === "icon" ? "Shown large and faint behind the card. Clear it to use the "+(domain==="light"?"light":"entity")+"’s own icon." :
       name === "name" ? "Leave blank to use the entity name." :
       name === "timer" ? "Without the Spire integration, keep this card open for timers." :
       name === "commands" ? "Defaults to Android TV commands. Leave blank for Android TV." :
@@ -99,7 +99,7 @@ export function appearance(domain?:Domain | "room") {
   if (!domain || domain === "media_player") actions.push(["play","Play or pause"]);
   return [
     menu("layout","Layout","standard",[["compact","Compact"],["standard","Standard"],["expanded","Expanded"]]),
-    {name:"icon",label:domain==="light"?"Power button icon":"Icon",selector:{icon:{}},
+    {name:"icon",label:"Background icon",selector:{icon:{}},
       ...(domain==="light"?{context:{icon_entity:"entity"}}:{})},
     {name:"accent",label:"Accent color",selector:{color_rgb:{}}},
     scale("radius","Corner radius (px)",40,18),

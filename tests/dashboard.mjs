@@ -35,6 +35,16 @@ try {
           "<style>:host{display:block;background:var(--card-background-color);border-radius:18px}</style><slot></slot>";
       }
     });
+    // A stand-in for HA's icon element. Like the real one, it draws a shape at
+    // the size given by --mdc-icon-size, so the tests can see the icon.
+    customElements.define("ha-state-icon", class extends HTMLElement {
+      constructor() {
+        super();
+        this.attachShadow({mode:"open"}).innerHTML =
+          '<svg viewBox="0 0 24 24" style="display:block;fill:currentColor;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)">' +
+          '<path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2M9 21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9z"/></svg>';
+      }
+    });
     await import("/hacsfiles/spire-card/spire-card.js?hacstag=110");
     window.calls = [];
     const states = {};
@@ -183,12 +193,47 @@ try {
     ["media_player","select_source",{source:"Radio"},{entity_id:"media_player.study"}],
     ["media_player","media_seek",{seek_position:64},{entity_id:"media_player.study"}],
     ["remote","send_command",{command:"SELECT"},{entity_id:"remote.tv"}]]);
-  // The standalone preview has a bulb fallback until HA defines its icon.
+  // The power button always shows the bulb. The chosen or inherited icon is
+  // drawn large behind the card instead.
   const bulb = light.locator(".power svg");
+  const icon = light.locator(".lamp > .backdrop");
   assert.ok(await bulb.isVisible());
-  await page.evaluate(()=>customElements.define("ha-state-icon",class extends HTMLElement {}));
-  const icon = light.locator(".power ha-state-icon");
-  assert.ok(await bulb.isHidden());
+  assert.equal(await light.locator(".power ha-state-icon").count(),0);
+  // The background icon is drawn 150px wide, is faint, and ignores taps and
+  // screen readers. The lamp is on, so it is a shadow: stronger on dark themes.
+  const look = el=>{const s=getComputedStyle(el);return [s.pointerEvents,s.opacity,s.zIndex,el.ariaHidden]};
+  assert.equal((await icon.locator("svg").boundingBox()).width,150);
+  assert.deepEqual(await icon.evaluate(look),["none","0.12","-1","true"]);
+  await light.evaluate(async el=>{el.hass={...el.hass,themes:{darkMode:true}};await el.updateComplete});
+  assert.ok(await icon.evaluate(el=>el.classList.contains("dark")));
+  await light.evaluate(async el=>{el.hass={...el.hass,themes:undefined};await el.updateComplete});
+  // The other cards get the same background icon, and none beside the name.
+  assert.equal(await plug.locator(".backdrop").count(),1);
+  assert.deepEqual(await plug.locator(".backdrop").evaluate(look),["none","0.08","-1","true"]);
+  await edit(universal,{entity:"light.desk",icon:"mdi:floor-lamp"});
+  assert.equal(await universal.locator(".backdrop").evaluate(el=>el.icon),"mdi:floor-lamp");
+  assert.equal(await page.locator("ha-icon").count(),0);
+  // Album artwork replaces the icon. If the artwork fails to load, the icon returns.
+  const picture = address => media.evaluate(async (el,address)=>{
+    const player=el.hass.states["media_player.study"];
+    el.hass={...el.hass,states:{...el.hass.states,"media_player.study":{
+      ...player,attributes:{...player.attributes,entity_picture:address}}}};
+    await el.updateComplete;
+  },address);
+  assert.equal(await media.locator(".blur").count(),1);
+  assert.equal(await media.locator(".backdrop").count(),0);
+  await picture("/missing.png");
+  await media.locator(".backdrop").waitFor({state:"attached"});
+  assert.equal(await media.locator(".blur").count(),0);
+  await picture("/cover.svg");
+  assert.equal(await media.locator(".blur").count(),1);
+  assert.equal(await media.locator(".backdrop").count(),0);
+  // A room has no device of its own, so it shows an icon only when one is chosen.
+  assert.equal(await room.locator(".backdrop").count(),0);
+  await edit(room,{name:"Study",icon:"mdi:sofa"});
+  assert.equal(await room.locator(".backdrop").evaluate(el=>el.icon),"mdi:sofa");
+  await edit(room,{name:"Study"});
+  assert.equal(await room.locator(".backdrop").count(),0);
   await light.evaluate(async el=>{
     const lamp=el.hass.states["light.bedroom"];
     el.hass={...el.hass,states:{...el.hass.states,"light.bedroom":{
@@ -229,6 +274,7 @@ try {
   await edit(plug,{entity:"switch.porch",layout:"compact",tap:"toggle",hold:"details",accent:[30,150,220]});
   await plug.locator(".gesture").click();
   assert.deepEqual(await takeCalls(),[["switch","turn_on",{},{entity_id:"switch.porch"}]]);
+  assert.equal((await plug.locator(".backdrop svg").boundingBox()).width,100);
   await page.clock.install();
   await edit(room,{name:"Study",timer:true,timer_target:"fan.study"});
   await room.getByRole("spinbutton").fill("1");

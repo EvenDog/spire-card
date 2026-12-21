@@ -1,7 +1,7 @@
 import {LitElement,css,html,nothing} from "lit";
 import {repeat} from "lit/directives/repeat.js";
 import {appearance,field,registerCard,scale,textField} from "./editor";
-import {Gestures,buzz,fade,surface,surfaceCSS} from "./experience";
+import {Gestures,backdrop,buzz,fade,surface,surfaceCSS} from "./experience";
 import type {Appearance,HomeAssistant} from "./types";
 import {timerFor} from "./timer";
 
@@ -34,7 +34,7 @@ class SpireRoom extends LitElement {
       {name:"timer_target",label:"Countdown device",selector:{entity:{
         filter:{domain:["light","fan","media_player","switch"]}}}},
     ],computeLabel:(f:{label:string})=>f.label,
-    computeHelper:(f:{name:string})=>f.name==="timer_target"?
+    computeHelper:(f:{name:string})=>f.name==="icon"?"Shown large and faint behind the card.":f.name==="timer_target"?
       "Select the device this timer controls. Keep the card open without the Spire integration.":undefined};
   }
 
@@ -88,6 +88,7 @@ class SpireRoom extends LitElement {
     const state=(id:string)=>h.states[id]?h.formatEntityState(h.states[id]!):"Missing";
     const expand=()=>this.expanded=!this.expanded;
     return html`<ha-card class=${c.layout??"standard"} style=${surface(c)} @click=${()=>buzz(c)}>
+      ${backdrop(h,undefined,c.icon)}
       <div class="row">
         ${this.actions.button(c,h,changed,html`<strong>${c.name||"My room"}</strong>`,expand)}
         ${temp?html`<b>${h.formatEntityState(temp)}</b>`:nothing}

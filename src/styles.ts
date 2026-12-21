@@ -3,7 +3,6 @@
 import { css } from "lit";
 
 export const cardStyles = css`
-  ha-card{position:relative;isolation:isolate}
   .blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(25px);
     opacity:.24;pointer-events:none;z-index:-1}
   .cover{float:left;width:64px;height:64px;object-fit:cover;border-radius:12px;margin-right:12px}

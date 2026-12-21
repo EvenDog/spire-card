@@ -22,14 +22,40 @@ export function buzz(config:Appearance) {
   if (config.haptics && typeof navigator !== "undefined") navigator.vibrate?.(15);
 }
 
+/**
+ * Draws a large, faint copy of the card's icon behind its text, like a watermark.
+ * It shows the icon chosen in the editor, or the entity's own Home Assistant icon.
+ * "active" turns it into a darker shadow while the device is on. The shadow is
+ * stronger on dark themes, where a light one would not show.
+ * Returns nothing when there is no chosen icon and no entity to take one from.
+ */
+export function backdrop(hass:HomeAssistant, entity:HassEntity|undefined, icon?:string, active=false) {
+  const chosen = icon?.trim() || undefined;
+  if (!chosen && !entity) return nothing;
+  // ha-state-icon is Home Assistant's own element. The dots set JavaScript
+  // properties on it instead of HTML attributes, because it expects objects.
+  const dark = hass.themes?.darkMode ? "dark" : "";
+  return html`<ha-state-icon class="backdrop ${active?"active":""} ${dark}" aria-hidden="true"
+    .hass=${hass} .stateObj=${entity} .icon=${chosen}></ha-state-icon>`;
+}
+
 export const surfaceCSS = css`
-  ha-card{display:block;overflow:hidden;border-radius:var(--round);
+  ha-card{display:block;overflow:hidden;position:relative;isolation:isolate;border-radius:var(--round);
     background:color-mix(in srgb,var(--ha-card-background,var(--card-background-color,#fff)) var(--opacity),transparent)}
   .stamp{display:block;font-size:12px;color:var(--secondary-text-color);font-weight:400;margin-top:4px}
   .gesture{touch-action:manipulation;user-select:none;-webkit-touch-callout:none;cursor:pointer}
-  .gesture ha-icon{color:var(--primary-color);margin-inline-end:6px}
   .gesture:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
   [role=alert]{color:var(--error-color);font-size:14px}
+  /* The background icon. "z-index:-1" puts it behind the text, and a negative
+     "right" pushes it past the card's edge, where the card cuts it off.
+     "top" centers it on short cards. min() stops it at 80px, so it stays near
+     the top instead of sliding down when a card grows taller. */
+  .backdrop{position:absolute;z-index:-1;right:-28px;top:min(50%,80px);transform:translateY(-50%);display:block;
+    width:150px;height:150px;--mdc-icon-size:150px;color:var(--secondary-text-color);opacity:.08;
+    pointer-events:none;transition:color .3s,opacity .3s}
+  .backdrop.active{color:#000;opacity:.12}
+  .backdrop.active.dark{opacity:.4}
+  .compact .backdrop{width:100px;height:100px;--mdc-icon-size:100px;right:-16px;top:min(50%,54px)}
 `;
 
 export class Gestures {
@@ -101,7 +127,6 @@ export class Gestures {
         if(this.tapTimer){clearTimeout(this.tapTimer);this.tapTimer=undefined;void run(second)}
         else this.tapTimer=setTimeout(()=>{this.tapTimer=undefined;single()},300);
       }}>
-      ${config.icon?html`<ha-icon .icon=${config.icon}></ha-icon>`:nothing}
       ${content}${changed(config,entity)}
     </button>${this.error?html`<div role="alert">${this.error}</div>`:nothing}`;
   }

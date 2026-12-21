@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import {timerFor} from "./timer";
-import {Gestures,buzz,fade,surface,surfaceCSS} from "./experience";
+import {Gestures,backdrop,buzz,fade,surface,surfaceCSS} from "./experience";
 import { LiveSlider } from "./live-slider";
 import { cardForm, registerCard } from "./editor";
 import type { HomeAssistant, SpireCardConfig } from "./types";
@@ -190,6 +190,7 @@ class SpireLightTest extends LitElement {
     return html`<ha-card class=${config.layout??"standard"} @click=${()=>buzz(config)}
       style=${surface(config)+`--glow:${glow}%;--bulb:${accent};--hue:hsl(${hue} 100% 50%);--level:${lit?brightness:0}%`}>
       <div class="lamp ${this.config.show_brightness !== false && this.config.slider==="side"?"side":""} ${lit?"on":""}">
+        ${backdrop(this.hass,lamp,config.icon,lit)}
         <header>
           <button class="power" aria-label=${name+" power"} role="switch" aria-checked=${on}
             ?disabled=${locked} @contextmenu=${(e:Event)=>e.preventDefault()}
@@ -197,8 +198,6 @@ class SpireLightTest extends LitElement {
             @pointerup=${()=>this.endDim(true,setBrightness)}
             @pointercancel=${()=>this.endDim(false)}
             @click=${(e:MouseEvent)=>{if(!this.dimmed || !e.detail) void this.send(fade(config),on);this.dimmed=false}}>
-            <ha-state-icon aria-hidden="true" .hass=${this.hass} .stateObj=${lamp}
-              .icon=${config.icon?.trim() || undefined}></ha-state-icon>
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
               <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/>
             </svg>
@@ -206,7 +205,7 @@ class SpireLightTest extends LitElement {
           ${color||temp ? html`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
             @click=${()=>this.expanded=!this.expanded}></button>` : nothing}
         </header>
-        ${this.actions.button({...config,icon:undefined,double_tap:config.double_tap??"full"},this.hass,lamp,html`
+        ${this.actions.button({...config,double_tap:config.double_tap??"full"},this.hass,lamp,html`
           <span class="value">${lit && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</span>
           <strong>${name}</strong>`)}
         ${dim && this.config.show_brightness !== false ? slider("brightness","Brightness",1,100,"%") : nothing}
@@ -242,7 +241,8 @@ class SpireLightTest extends LitElement {
   static styles = [css`
     ha-card{display:block;overflow:hidden;border-radius:20px;color:var(--primary-text-color);--well:color-mix(in srgb,currentColor 9%,transparent)}
     .lamp,section{position:relative;padding:16px}
-    .lamp{box-sizing:border-box;min-height:184px;overflow:hidden}
+    .lamp{box-sizing:border-box;min-height:184px;overflow:hidden;isolation:isolate}
+    .lamp .backdrop{top:50%}
     .on{background:radial-gradient(ellipse at var(--level) 105%,color-mix(in srgb,var(--bulb) var(--glow),transparent),transparent 70%)}
     .side{padding-right:44px}
     .side.on{background:radial-gradient(ellipse at 105% calc(100% - var(--level)),color-mix(in srgb,var(--bulb) var(--glow),transparent),transparent 65%)}
@@ -250,8 +250,6 @@ class SpireLightTest extends LitElement {
     button,input{cursor:pointer}
     button{border:none;background:none;font:inherit;color:inherit;min-height:44px;display:grid;place-items:center}
     button:disabled,input:disabled{opacity:.55;cursor:default}
-    .power ha-state-icon{--mdc-icon-size:24px;color:inherit;pointer-events:none}
-    .power ha-state-icon:not(:defined),.power ha-state-icon:defined + svg{display:none}
     .power,.dot{width:44px;border-radius:50%}
     .power{background:var(--well);border:1px solid currentColor}
     .on .power{color:var(--bulb);background:#22252b;box-shadow:0 0 15px color-mix(in srgb,var(--bulb) 35%,transparent)}

@@ -26,7 +26,7 @@ Controls depend on the device. Turn on a speaker or TV to see supported playback
 
 **Room** — Select lights, a fan, a media player, a temperature sensor and an occupancy sensor. Each is optional. Tap the room name or the plus to reveal device controls. Tap a device name for details. Expanded layout opens the room by default.
 
-**Light icon** — Edit Spire Light Card and open **Power button icon**. Search for `floor-lamp` and select `mdi:floor-lamp`, then save. Clear the field to follow the entity’s Home Assistant icon. Existing custom icons move from the name to the round power button.
+**Background icon** — Every card draws a large, faint copy of its icon behind the text, and no longer shows a small icon beside the name. Edit a card and open **Background icon**. Search for `floor-lamp` and select `mdi:floor-lamp`, then save. Clear the field to follow the entity’s Home Assistant icon. The Light Card’s round power button always shows a bulb. Media players show album artwork instead while it loads successfully, and the Room Card shows a background icon only when you choose one.
 
 **Lighting** — On Spire Light Card, double-tap the light name or brightness readout for full brightness. Hold the power button while the lamp is on to dim, then release to stop. Tap the color dot for color and white controls. Select **Save color** to store up to eight hue and saturation combinations per light in this browser. Tap a favorite to apply it or its × to remove it. Saved colors stay on this device. Use **Power fade** for gradual on/off changes on lights that support transitions. Zero uses the device default.
 

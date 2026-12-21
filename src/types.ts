@@ -20,6 +20,8 @@ export interface HomeAssistant {
     subscribeMessage<T>(callback: (value: T) => void, message: object): Promise<() => void>;
   };
   callWS?(message: object): Promise<unknown>;
+  /** The active theme. darkMode is true when HA is showing a dark theme. */
+  themes?: { darkMode?: boolean };
   states: Record<string, HassEntity | undefined>;
 
   /**
