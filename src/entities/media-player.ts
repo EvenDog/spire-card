@@ -48,7 +48,7 @@ function renderNowPlaying(entity: HassEntity) {
 }
 
 /** Returns the media player controls that work in its current state. */
-export const renderMediaPlayer: RenderControls = (hass, entity) => {
+export const renderMediaPlayer: RenderControls = (hass, entity, config) => {
   const isOff = entity.state === "off";
   const disabled = isUnavailable(entity);
   const isOn = !isOff && !disabled;
@@ -96,7 +96,7 @@ export const renderMediaPlayer: RenderControls = (hass, entity) => {
 
   return html`
     ${canUsePower ? renderToggle(hass, entity, isOn) : nothing}
-    ${renderNowPlaying(entity)}
+    ${config?.show_now_playing === false ? nothing : renderNowPlaying(entity)}
     ${!isOff && hasPlaybackButtons
       ? html`
           <div class="media-buttons">
@@ -108,7 +108,7 @@ export const renderMediaPlayer: RenderControls = (hass, entity) => {
           </div>
         `
       : nothing}
-    ${isOn && supports(entity, FEATURE.setVolume) && typeof volume === "number"
+    ${config?.show_volume !== false && isOn && supports(entity, FEATURE.setVolume) && typeof volume === "number"
       ? renderSlider({
           label: "Volume",
           // HA uses 0 to 1 for volume, while our slider uses 0 to 100.

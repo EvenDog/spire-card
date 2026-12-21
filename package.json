@@ -1,6 +1,6 @@
 {
   "name": "spire-card",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A Home Assistant card that picks suitable controls for any entity.",
   "private": true,
   "type": "module",

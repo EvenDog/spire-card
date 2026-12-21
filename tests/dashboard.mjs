@@ -21,7 +21,7 @@ try {
         article {display:grid;align-content:start;gap:14px}
         h2 {font-size:18px;margin:0}
       </style>
-      <main><article><h2>Spire Card</h2></article><article><h2>Spire Light Card</h2></article></main>`});
+      <main><article><h2>Spire Media Player Card</h2></article><article><h2>Spire Light Card</h2></article></main>`});
     return route.abort();
   });
   await page.goto("http://dashboard.test/");
@@ -33,7 +33,7 @@ try {
           "<style>:host{display:block;background:var(--card-background-color);border-radius:18px}</style><slot></slot>";
       }
     });
-    await import("/hacsfiles/spire-card/spire-card.js?hacstag=100");
+    await import("/hacsfiles/spire-card/spire-card.js?hacstag=110");
     window.calls = [];
     const states = {};
     const hass = {config:{components:[]}, states, formatEntityState:e => e.state === "on" ? "On" : "Off",
@@ -43,22 +43,62 @@ try {
       const card = document.createElement(type);
       card.setConfig({type:"custom:"+type,entity});
       card.hass = hass;
-      document.querySelectorAll("article")[type === "spire-card" ? 0 : 1].append(card);
+      const column = document.querySelectorAll("article")[type === "spire-light-test" ? 1 : 0];
+      if (column.children.length > 1) {
+        const title = document.createElement("h2");
+        title.textContent = window.customCards.find(c => c.type === type).name;
+        column.append(title);
+      }
+      column.append(card);
     }
+    add("spire-media-player-card","media_player.study","Study speaker","playing",
+      {media_title:"Coastline",media_artist:"Evening Radio",volume_level:0.42,supported_features:1|4|16|32|128|256|16384});
+    states["media_player.tv"] = {entity_id:"media_player.tv",state:"paused",
+      attributes:{friendly_name:"TV",supported_features:16384}};
+    add("spire-switch-card","switch.porch","Porch lights","off");
     add("spire-card","light.desk","Desk lamp","on",{brightness:158,supported_color_modes:["brightness"]});
-    add("spire-card","switch.porch","Porch lights","off");
-    add("spire-card","switch.fountain","Garden fountain","on");
     add("spire-light-test","light.bedroom","Bedside lamp","on",
       {brightness:184,supported_color_modes:["hs","color_temp"],hs_color:[29,78]});
   });
   assert.deepEqual(await page.evaluate(() => window.customCards.map(c => c.name).sort()),
-    ["Spire Card","Spire Light Card"]);
+    ["Spire Light Card","Spire Media Player Card","Spire Switch Card","Spire Universal Card"]);
   assert.equal(await page.locator("spire-scheduler").count(),0);
   await page.getByRole("button",{name:"Light color",exact:true}).click();
   await page.getByRole("slider",{name:"Hue",exact:true}).waitFor();
   await page.locator("main").screenshot({path:"preview.png"});
   await page.locator("spire-card").first().getByRole("switch").click();
   assert.deepEqual(await page.evaluate(() => window.calls),[["light","turn_off",{},{entity_id:"light.desk"}]]);
+  const media = page.locator("spire-media-player-card");
+  const light = page.locator("spire-light-test");
+  const plug = page.locator("spire-switch-card");
+  // HA reapplies the edited config to the same preview element.
+  async function edit(card, changes) {
+    await card.evaluate(async (el, fields) => {
+      el.setConfig({type:"custom:"+el.localName,...fields});
+      await el.updateComplete;
+    }, changes);
+  }
+  assert.equal(await media.getByRole("slider",{name:"Volume"}).count(), 1);
+  assert.equal(await media.getByText("Coastline").count(),1);
+  await media.getByRole("button",{name:"Pause"}).click();
+  await edit(media,{entity:"media_player.study",show_volume:false,show_now_playing:false});
+  assert.equal(await media.getByRole("slider").count(),0);
+  assert.equal(await media.getByText("Coastline").count(),0);
+  await edit(media,{entity:"media_player.tv",name:"Living room"});
+  assert.equal(await media.getByText("Living room").count(),1);
+  await media.getByRole("button",{name:"Play",exact:true}).click();
+  await edit(plug,{entity:"switch.porch",name:"Outside",show_state:false});
+  assert.equal(await plug.locator(".state").count(),0);
+  await plug.getByRole("switch").click();
+  await edit(light,{entity:"light.bedroom",slider:"side"});
+  assert.equal(await light.locator(".side .brightness").count(),1);
+  await edit(light,{entity:"light.bedroom",show_brightness:false});
+  assert.equal(await light.locator(".brightness").count(),0);
+  assert.deepEqual(await page.evaluate(() => window.calls.slice(1)),[
+    ["media_player","media_pause",{},{entity_id:"media_player.study"}],
+    ["media_player","media_play",{},{entity_id:"media_player.tv"}],
+    ["switch","turn_on",{},{entity_id:"switch.porch"}],
+  ]);
   assert.deepEqual(errors,[]);
 } finally {
   await browser.close();

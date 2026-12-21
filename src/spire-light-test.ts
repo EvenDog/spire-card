@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing } from "lit";
+import { cardForm, registerCard } from "./editor";
 import type { HomeAssistant, SpireCardConfig } from "./types";
 
 type Channel = "hue" | "saturation" | "kelvin" | "brightness";
@@ -10,7 +11,7 @@ class SpireLightTest extends LitElement {
     white: {state: true}, error: {state: true}, busy: {state: true},
   };
   declare hass?: HomeAssistant;
-  declare config?: SpireCardConfig & {slider?: "side" | "bottom"};
+  declare config?: SpireCardConfig;
   declare expanded: boolean;
   declare white?: boolean;
   declare error: string;
@@ -27,6 +28,10 @@ class SpireLightTest extends LitElement {
       this.error = "";
     }
     this.config = config;
+  }
+
+  static getConfigForm() {
+    return cardForm("light");
   }
 
   static getStubConfig(_hass: HomeAssistant, entities: string[], fallback: string[]) {
@@ -62,7 +67,7 @@ class SpireLightTest extends LitElement {
     const on = lamp.state === "on";
     const available = on || lamp.state === "off";
     const locked = !available || !!this.busy;
-    const name = String(a.friendly_name || lamp.entity_id);
+    const name = this.config.name?.trim() || String(a.friendly_name || lamp.entity_id);
     const hs = Array.isArray(a.hs_color) ? a.hs_color : [32,53];
     const lo = Number(a.min_color_temp_kelvin || 2000);
     const hi = Number(a.max_color_temp_kelvin || 6500);
@@ -94,7 +99,7 @@ class SpireLightTest extends LitElement {
           }}>
       </label>`;
     return html`<ha-card style=${`--bulb:${accent};--hue:hsl(${hue} 100% 50%);--level:${on?brightness:0}%`}>
-      <div class="lamp ${this.config.slider==="side"?"side":""} ${on?"on":""}">
+      <div class="lamp ${this.config.show_brightness !== false && this.config.slider==="side"?"side":""} ${on?"on":""}">
         <header>
           <button class="power" aria-label=${name+" power"} role="switch" aria-checked=${on}
             ?disabled=${locked} @click=${()=>this.send({},on)}>
@@ -107,7 +112,7 @@ class SpireLightTest extends LitElement {
         </header>
         <div class="value">${on && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</div>
         <strong>${name}</strong>
-        ${dim ? slider("brightness","Brightness",1,100,"%") : nothing}
+        ${dim && this.config.show_brightness !== false ? slider("brightness","Brightness",1,100,"%") : nothing}
       </div>
       ${this.expanded && (color||temp) ? html`<section>
         <header><strong>${name}</strong><button @click=${()=>this.expanded=false}>Done</button></header>
@@ -164,15 +169,5 @@ class SpireLightTest extends LitElement {
     p{color:var(--error-color);padding:12px}
   `;
 }
-if (!customElements.get("spire-light-test")) {
-  customElements.define("spire-light-test", SpireLightTest);
-  if (typeof window !== "undefined") {
-    window.customCards ??= [];
-    window.customCards.push({
-      type: "spire-light-test",
-      name: "Spire Light Card",
-      description: "Control brightness, color and white temperature for one light.",
-      preview: true,
-    });
-  }
-}
+registerCard("spire-light-test", SpireLightTest, "Spire Light Card",
+  "Control brightness, color and white temperature for one light.", "light");

@@ -35,10 +35,16 @@ export interface HomeAssistant {
   formatEntityState(entity: HassEntity): string;
 }
 
-/** The settings a user writes in YAML. */
+/** Settings shared by the visual editor and saved dashboard cards. */
 export interface SpireCardConfig {
   type: string;
   entity: string;
+  name?: string;
+  show_state?: boolean;
+  show_volume?: boolean;
+  show_now_playing?: boolean;
+  show_brightness?: boolean;
+  slider?: "side" | "bottom";
 }
 
 /** How a card describes itself in HA's card picker. */
@@ -47,6 +53,7 @@ interface CustomCardEntry {
   name: string;
   description: string;
   preview: boolean;
+  getEntitySuggestion?: (hass: HomeAssistant, id: string) => {config: SpireCardConfig} | null;
 }
 
 // Tells TypeScript about the list HA adds to "window", the browser's shared
@@ -64,4 +71,5 @@ declare global {
 export type RenderControls = (
   hass: HomeAssistant,
   entity: HassEntity,
+  config?: SpireCardConfig,
 ) => TemplateResult | typeof nothing;

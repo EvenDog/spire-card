@@ -16,8 +16,30 @@ globalThis.customElements = {
   }
 };
 for (const tag of [1, 2]) await import("../dist/" + filename + "?hacstag=" + tag);
-assert.deepEqual(window.customCards.map(c => c.type).sort(), ["spire-card", "spire-light-test"]);
-for (const {type} of window.customCards) {
-  assert.equal(registry.get(type).getStubConfig({}, [], ["light.office"]).entity, "light.office");
+const expected = {
+  "spire-card": [undefined, "show_state"],
+  "spire-media-player-card": ["media_player", "show_state", "show_now_playing", "show_volume"],
+  "spire-switch-card": ["switch", "show_state"],
+  "spire-light-test": ["light", "show_brightness", "slider"],
+};
+assert.deepEqual(window.customCards.map(c => c.type).sort(), Object.keys(expected).sort());
+for (const {type, getEntitySuggestion} of window.customCards) {
+  const [domain, ...options] = expected[type];
+  const Card = registry.get(type);
+  const form = Card.getConfigForm();
+  assert.deepEqual(form.schema.map(f => f.name), ["entity", "name", ...options]);
+  assert.equal(form.schema[0].required, true);
+  assert.equal(form.schema[0].selector.entity.filter?.domain, domain);
+  for (const field of form.schema) assert.ok(form.computeLabel(field));
+  const target = (domain ?? "light") + ".office";
+  const stub = Card.getStubConfig({}, ["sensor.temp"], [target]);
+  assert.equal(stub.entity, target);
+  assert.equal(getEntitySuggestion({}, "sensor.temp"), null);
+  const card = new Card();
+  card.setConfig(stub);
+  if (domain) {
+    assert.deepEqual(getEntitySuggestion({}, target), {config:{type:"custom:"+type,entity:target}});
+    assert.throws(() => card.setConfig({entity:"sensor.temp"}));
+  }
 }
-console.log("Both picker entries registered once from a single module.");
+console.log("All four visual forms, filters, suggestions and picker defaults passed.");

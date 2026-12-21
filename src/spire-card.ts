@@ -2,6 +2,7 @@
 // and adds the right controls for that type of device.
 import { html, LitElement, nothing, type PropertyValues } from "lit";
 import "./scheduler";
+import { cardForm, matchesDomain, registerCard } from "./editor";
 import { keyed } from "lit/directives/keyed.js";
 import { hasControls, renderControls } from "./entities";
 import { cardStyles } from "./styles";
@@ -9,6 +10,11 @@ import type { HomeAssistant, SpireCardConfig } from "./types";
 
 class SpireCard extends LitElement {
   static styles = cardStyles;
+  static readonly domain?: "media_player" | "switch";
+
+  static getConfigForm() {
+    return cardForm(this.domain);
+  }
 
   // Lit watches these properties and renders the card again when they change.
   // "attribute: false" means hass is set from JavaScript, not written in HTML.
@@ -35,6 +41,10 @@ class SpireCard extends LitElement {
     entitiesFallback: string[],
   ): { entity: string } {
     const choices = [...entities, ...entitiesFallback];
+    const domain = this.domain;
+    if (domain) {
+      return {entity: choices.find(id => matchesDomain(id, domain)) ?? domain + ".example"};
+    }
     // "??" uses the next value if the one before it is missing.
     return {
       entity: choices.find(hasControls) ?? choices[0] ?? "light.example",
@@ -62,6 +72,10 @@ class SpireCard extends LitElement {
   setConfig(config: SpireCardConfig): void {
     if (typeof config.entity !== "string" || !config.entity.includes(".")) {
       throw new Error("Set 'entity' to an entity ID, such as light.desk_lamp");
+    }
+    const domain = (this.constructor as typeof SpireCard).domain;
+    if (domain && !matchesDomain(config.entity, domain)) {
+      throw new Error("Choose a " + domain.replace("_", " ") + " entity.");
     }
     this.config = config;
   }
@@ -129,11 +143,12 @@ class SpireCard extends LitElement {
             @click=${() => this.openDetails(entity.entity_id)}
           >
             <span class="name">
-              ${entity.attributes.friendly_name ?? entity.entity_id}
+              ${this.config.name?.trim() || (entity.attributes.friendly_name ?? entity.entity_id)}
             </span>
-            <span class="state">${this.hass.formatEntityState(entity)}</span>
+            ${this.config.show_state === false ? nothing :
+              html`<span class="state">${this.hass.formatEntityState(entity)}</span>`}
           </button>
-          ${renderControls(this.hass, entity)}
+          ${renderControls(this.hass, entity, this.config)}
           ${this.hass.config?.components.includes("spire") &&
           this.hass.connection && /^(light|switch|fan|media_player)\./.test(entity.entity_id)
             ? keyed(entity.entity_id, html`<spire-scheduler
@@ -145,14 +160,17 @@ class SpireCard extends LitElement {
   }
 }
 
-// A dashboard may still reference a manually installed copy.
-if (!customElements.get("spire-card")) {
-  customElements.define("spire-card", SpireCard);
-  window.customCards ??= [];
-  window.customCards.push({
-    type: "spire-card",
-    name: "Spire Card",
-    description: "Shows any entity and picks suitable controls for it.",
-    preview: true,
-  });
+class SpireMediaPlayerCard extends SpireCard {
+  static readonly domain = "media_player";
 }
+
+class SpireSwitchCard extends SpireCard {
+  static readonly domain = "switch";
+}
+
+registerCard("spire-card", SpireCard, "Spire Universal Card",
+  "Pick any entity and automatically show its available controls.");
+registerCard("spire-media-player-card", SpireMediaPlayerCard, "Spire Media Player Card",
+  "Choose a speaker or TV for playback, volume and now playing.", SpireMediaPlayerCard.domain);
+registerCard("spire-switch-card", SpireSwitchCard, "Spire Switch Card",
+  "Control a switch or smart plug.", SpireSwitchCard.domain);
