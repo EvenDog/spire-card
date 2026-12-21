@@ -3,6 +3,19 @@
 import { css } from "lit";
 
 export const cardStyles = css`
+  ha-card{position:relative;isolation:isolate}
+  .blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(25px);
+    opacity:.24;pointer-events:none;z-index:-1}
+  .cover{float:left;width:64px;height:64px;object-fit:cover;border-radius:12px;margin-right:12px}
+  .header{min-height:42px;min-width:0}
+  .compact .content{gap:7px;padding:10px 12px}
+  .compact .cover{width:40px;height:40px;border-radius:8px}
+  .compact .media-button{flex-basis:38px;padding:8px}
+  .expanded .content{gap:20px;padding:22px}
+  .expanded .name{font-size:1.2em}
+  .expanded .cover{width:96px;height:96px}
+  .now-playing>div:first-child{font-size:1.1em;font-weight:600}
+  summary{cursor:pointer;padding:8px 0}
   /* Two columns: the name and state on the left, the on/off switch on the right. */
   .content {
     display: grid;

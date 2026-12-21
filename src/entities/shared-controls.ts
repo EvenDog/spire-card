@@ -17,12 +17,13 @@ export function renderToggle(
   hass: HomeAssistant,
   entity: HassEntity,
   isOn: boolean,
+  data: Record<string,unknown> = {},
 ): TemplateResult {
   const handleClick = () =>
     hass.callService(
       getDomain(entity.entity_id),
       isOn ? "turn_off" : "turn_on",
-      {},
+      data,
       { entity_id: entity.entity_id },
     );
 

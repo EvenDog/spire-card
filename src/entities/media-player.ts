@@ -1,5 +1,6 @@
 // Controls for media players: what's playing, power, playback and volume.
 // Players differ, so each control appears only if the player supports it.
+import "../media-tools";
 import { html, nothing, type TemplateResult } from "lit";
 import type { HassEntity, RenderControls } from "../types";
 import { isUnavailable, renderSlider, renderToggle } from "./shared-controls";
@@ -94,6 +95,19 @@ export const renderMediaPlayer: RenderControls = (hass, entity, config, slider) 
       (isPlaying ? FEATURE.pause : FEATURE.play),
   );
 
+  const volumeControl = config.show_volume !== false && isOn && supports(entity, FEATURE.setVolume) && typeof volume === "number"
+      ? renderSlider({
+          label: "Volume",
+          slider, live: config.live_volume !== false,
+          // HA uses 0 to 1 for volume, while our slider uses 0 to 100.
+          value: Math.round(volume * 100),
+          valueText: `${Math.round(volume * 100)}%`,
+          min: 0,
+          disabled,
+          sendValue: (percent) =>
+            send("volume_set", { volume_level: percent / 100 }),
+        })
+      : nothing;
   return html`
     ${canUsePower ? renderToggle(hass, entity, isOn) : nothing}
     ${config?.show_now_playing === false ? nothing : renderNowPlaying(entity)}
@@ -108,18 +122,11 @@ export const renderMediaPlayer: RenderControls = (hass, entity, config, slider) 
           </div>
         `
       : nothing}
-    ${config?.show_volume !== false && isOn && supports(entity, FEATURE.setVolume) && typeof volume === "number"
-      ? renderSlider({
-          label: "Volume",
-          slider, live: config.live_volume !== false,
-          // HA uses 0 to 1 for volume, while our slider uses 0 to 100.
-          value: Math.round(volume * 100),
-          valueText: `${Math.round(volume * 100)}%`,
-          min: 0,
-          disabled,
-          sendValue: (percent) =>
-            send("volume_set", { volume_level: percent / 100 }),
-        })
-      : nothing}
+    ${volumeControl!==nothing && config.collapse_volume
+      ? html`<details><summary>Volume · ${Math.round(Number(volume)*100)}%</summary>${volumeControl}</details>`
+      : volumeControl}
+    ${isOn && ((Number(entity.attributes.supported_features)&(8|2048)) ||
+      entity.attributes.media_duration || config.remote)
+      ? html`<spire-media-tools .entity=${entity} .hass=${hass} .config=${config}></spire-media-tools>` : nothing}
   `;
 };

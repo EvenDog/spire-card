@@ -1,4 +1,5 @@
 // Controls for lights: on/off, plus brightness for lights that can dim.
+import { fade } from "../experience";
 import { html, nothing } from "lit";
 import type { HassEntity, RenderControls } from "../types";
 import { isUnavailable, renderSlider, renderToggle } from "./shared-controls";
@@ -30,7 +31,7 @@ export const renderLight: RenderControls = (hass, entity, config, slider) => {
   // "condition ? a : b" means "if the condition is true, use a; otherwise, use b".
   // Moving the slider while the light is off turns it on at that brightness.
   return html`
-    ${renderToggle(hass, entity, isOn)}
+    ${renderToggle(hass, entity, isOn, fade(config))}
     ${canDim(entity)
       ? renderSlider({
           label: "Brightness",

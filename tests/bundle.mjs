@@ -17,6 +17,7 @@ globalThis.customElements = {
 };
 for (const tag of [1, 2]) await import("../dist/" + filename + "?hacstag=" + tag);
 const expected = {
+  "spire-room-card": [undefined,"lights","temperature","occupancy","fan","player","timer_target"],
   "spire-card": [undefined, "show_state", "live_dimming", "live_volume"],
   "spire-media-player-card": ["media_player", "show_state", "show_now_playing", "show_volume", "live_volume"],
   "spire-switch-card": ["switch", "show_state"],
@@ -27,7 +28,16 @@ for (const {type, getEntitySuggestion} of window.customCards) {
   const [domain, ...options] = expected[type];
   const Card = registry.get(type);
   const form = Card.getConfigForm();
-  assert.deepEqual(form.schema.map(f => f.name), ["entity", "name", ...options]);
+  const fields = form.schema.map(f=>f.name);
+  assert.equal(new Set(fields).size,fields.length);
+  for(const k of ["layout","icon","accent","radius","transparency","timer","name","show_changed","haptics","tap","hold","double_tap",...options])
+    assert.ok(fields.includes(k),k);
+  for (const field of form.schema) assert.ok(form.computeLabel(field));
+  if(type==="spire-room-card"){
+    assert.equal(form.schema.find(f=>f.name==="lights").selector.entity.multiple,true);
+    new Card().setConfig(Card.getStubConfig());
+    continue;
+  }
   assert.equal(form.schema[0].required, true);
   assert.equal(form.schema[0].selector.entity.filter?.domain, domain);
   for (const field of form.schema) assert.ok(form.computeLabel(field));
@@ -42,4 +52,4 @@ for (const {type, getEntitySuggestion} of window.customCards) {
     assert.throws(() => card.setConfig({entity:"sensor.temp"}));
   }
 }
-console.log("All four visual forms, filters, suggestions and picker defaults passed.");
+console.log("All five visual forms, filters, suggestions and picker defaults passed.");

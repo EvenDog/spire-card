@@ -6,6 +6,7 @@ import type { nothing, TemplateResult } from "lit";
 
 /** One entity's current state, such as a light or sensor. */
 export interface HassEntity {
+  last_changed?: string;
   entity_id: string;
   state: string;
   // Attributes differ by device. "unknown" makes us check a value before using it.
@@ -37,7 +38,15 @@ export interface HomeAssistant {
 }
 
 /** Settings shared by the visual editor and saved dashboard cards. */
-export interface SpireCardConfig {
+export interface SpireCardConfig extends Appearance {
+  live_color?: boolean;
+  show_artwork?: boolean;
+  show_progress?: boolean;
+  sources?: boolean;
+  favorite_apps?: string;
+  remote?: string;
+  commands?: string;
+  collapse_volume?: boolean;
   type: string;
   entity: string;
   name?: string;
@@ -77,3 +86,20 @@ export type RenderControls = (
   config: SpireCardConfig,
   slider: LiveSlider,
 ) => TemplateResult | typeof nothing;
+
+export type Shortcut = "details" | "toggle" | "full" | "play" | "none" | "expand";
+export interface Appearance {
+  layout?: "compact" | "standard" | "expanded";
+  icon?: string;
+  accent?: number[];
+  radius?: number;
+  transparency?: number;
+  show_changed?: boolean;
+  haptics?: boolean;
+  timer?: boolean;
+  tap?: Shortcut;
+  double_tap?: Shortcut;
+  hold?: Shortcut;
+  transition?: number;
+  dynamic_background?: boolean;
+}

@@ -1,17 +1,22 @@
 // The main card. It checks the user's settings, shows the entity's name and state,
 // and adds the right controls for that type of device.
 import { html, LitElement, nothing, type PropertyValues } from "lit";
-import "./scheduler";
+import {timerFor} from "./timer";
+import {surface,surfaceCSS,Gestures,buzz} from "./experience";
 import { LiveSlider } from "./live-slider";
 import { cardForm, matchesDomain, registerCard } from "./editor";
-import { keyed } from "lit/directives/keyed.js";
+
 import { hasControls, renderControls } from "./entities";
 import { cardStyles } from "./styles";
 import type { HomeAssistant, SpireCardConfig } from "./types";
 
+const hideImage=(event:Event)=>{(event.target as HTMLImageElement).hidden=true};
+const showImage=(event:Event)=>{(event.target as HTMLImageElement).hidden=false};
+
 class SpireCard extends LitElement {
   private slider = new LiveSlider(this);
-  static styles = cardStyles;
+  private actions = new Gestures(this);
+  static styles = [cardStyles,surfaceCSS];
   static readonly domain?: "media_player" | "switch";
 
   static getConfigForm() {
@@ -58,7 +63,7 @@ class SpireCard extends LitElement {
    * layout uses to balance its columns. Heights vary, so 3 is a middle value.
    */
   getCardSize(): number {
-    return 3;
+    return this.config?.layout==="compact"?2:this.config?.layout==="expanded"?5:3;
   }
 
   /**
@@ -83,6 +88,7 @@ class SpireCard extends LitElement {
         this.config.live_volume !== config.live_volume ||
         this.config.live_dimming !== config.live_dimming ||
         this.config.show_volume !== config.show_volume) this.slider.cancel();
+    this.actions.cancel();
     this.config = config;
   }
 
@@ -107,25 +113,6 @@ class SpireCard extends LitElement {
     );
   }
 
-  /**
-   * Asks HA to open its details popup for an entity. Lit keeps the card's content
-   * in a "shadow DOM", a private part of the page. "bubbles" sends the event up
-   * through the page, and "composed" lets it leave any shadow DOMs on the way to HA.
-   */
-  private openDetails(entityId: string): void {
-    this.dispatchEvent(
-      new CustomEvent("hass-more-info", {
-        detail: { entityId },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  }
-
-  /**
-   * Returns what the card should show. html`...` is a Lit "template": HTML with
-   * ${...} wherever a value goes. Lit safely adds those values as text, not HTML.
-   */
   protected render() {
     if (!this.hass || !this.config) return nothing;
 
@@ -138,29 +125,32 @@ class SpireCard extends LitElement {
       `;
     }
 
-    // <ha-card> is HA's own card background. The preview uses a simple copy.
+    const config=this.config;
+    const a=entity.attributes;
+    const art=entity.entity_id.startsWith("media_player.") && entity.state!=="off" &&
+      config.show_artwork!==false && typeof a.entity_picture==="string" &&
+      /^(?:\/(?!\/)|https?:\/\/)/i.test(a.entity_picture) ? a.entity_picture : "";
+    const rgb=Array.isArray(a.rgb_color) && a.rgb_color.length===3 && a.rgb_color.every(Number.isFinite)
+      ? "rgb("+a.rgb_color.join(" ")+")" : "#ffbd73";
+    const glow=config.dynamic_background!==false && entity.entity_id.startsWith("light.") &&
+      (entity.state==="on" || this.slider.value!==undefined);
+    const amount=6+(this.slider.value??Number(a.brightness??255)/2.55)*0.24;
     return html`
-      <ha-card>
-        <div class="content">
-          <button
-            class="header"
-            type="button"
-            aria-haspopup="dialog"
-            @click=${() => this.openDetails(entity.entity_id)}
-          >
-            <span class="name">
-              ${this.config.name?.trim() || (entity.attributes.friendly_name ?? entity.entity_id)}
-            </span>
-            ${this.config.show_state === false ? nothing :
-              html`<span class="state">${this.hass.formatEntityState(entity)}</span>`}
-          </button>
+      <ha-card class=${config.layout??"standard"} style=${surface(config)}
+        @click=${()=>buzz(config)}>
+        ${art ? html`<img class="blur" alt="" referrerpolicy="no-referrer" src=${art}
+          @error=${hideImage} @load=${showImage}>`:nothing}
+        <div class="content" style=${glow?"background:linear-gradient(115deg,color-mix(in srgb,"+
+          rgb+" "+amount+"%,transparent),transparent)":""}>
+          ${this.actions.button(config,this.hass,entity,html`
+            ${art?html`<img class="cover" alt="" referrerpolicy="no-referrer" src=${art}
+              @error=${hideImage} @load=${showImage}>`:nothing}
+            <span class="name">${config.name?.trim() || (a.friendly_name ?? entity.entity_id)}</span>
+            ${config.show_state===false?nothing:html`<span class="state">${this.hass.formatEntityState(entity)}</span>`}
+          `)}
           ${renderControls(this.hass, entity, this.config, this.slider)}
           ${this.slider.error ? html`<div role="alert">${this.slider.error}</div>` : nothing}
-          ${this.hass.config?.components.includes("spire") &&
-          this.hass.connection && /^(light|switch|fan|media_player)\./.test(entity.entity_id)
-            ? keyed(entity.entity_id, html`<spire-scheduler
-                .hass=${this.hass} .entity=${entity}></spire-scheduler>`)
-            : nothing}
+          ${timerFor(this.hass,entity,config)}
         </div>
       </ha-card>
     `;

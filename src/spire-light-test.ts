@@ -1,4 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
+import {timerFor} from "./timer";
+import {Gestures,buzz,fade,surface,surfaceCSS} from "./experience";
 import { LiveSlider } from "./live-slider";
 import { cardForm, registerCard } from "./editor";
 import type { HomeAssistant, SpireCardConfig } from "./types";
@@ -17,6 +19,13 @@ class SpireLightTest extends LitElement {
   declare white?: boolean;
   declare error: string;
   declare busy: boolean;
+  private actions = new Gestures(this);
+  private colors = new LiveSlider(this);
+  private favorites: number[][]=[];
+  private hold?:number;
+  private repeat?:number;
+  private dimmed=false;
+  private dimValue=1;
   private brightness = new LiveSlider(this);
   private draft: Partial<Record<Channel,number>> = {};
 
@@ -24,8 +33,13 @@ class SpireLightTest extends LitElement {
     if (!/^light\.[a-z0-9_]+$/.test(config.entity) || config.entity === "light.all")
       throw new Error("Choose one light, such as light.desk_lamp");
     if (this.config?.entity !== config.entity) {
+      this.endDim(false);
       this.draft = {};
-      this.expanded = false;
+      this.expanded = config.layout==="expanded";
+      try {
+        const stored:unknown=JSON.parse(localStorage.getItem("spire.colors."+config.entity)??"[]");
+        this.favorites=Array.isArray(stored)?stored.filter(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)).slice(0,8):[];
+      } catch {this.favorites=[]}
       this.white = undefined;
       this.error = "";
     }
@@ -33,7 +47,50 @@ class SpireLightTest extends LitElement {
         this.config.live_dimming !== config.live_dimming ||
         this.config.show_brightness !== config.show_brightness ||
         this.config.slider !== config.slider) this.brightness.cancel();
+    if(this.config?.layout!==config.layout) this.expanded=config.layout==="expanded";
+    this.actions.cancel();
+    this.colors.cancel();
     this.config = config;
+  }
+
+  private saveColors(next:number[][]){
+    try {
+      localStorage.setItem("spire.colors."+this.config!.entity,JSON.stringify(next));
+      this.favorites=next;
+      this.error="";
+      this.requestUpdate();
+    } catch {this.error="This browser cannot save favorites."}
+  }
+
+  disconnectedCallback(){
+    super.disconnectedCallback();
+    this.endDim(false);
+  }
+
+  private beginDim(event:PointerEvent,start:number,send:(value:number)=>Promise<unknown>,dim:boolean){
+    if(event.button!==0) return;
+    this.dimmed=false;
+    if(!dim) return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.hold=window.setTimeout(()=>{
+      this.dimmed=true;
+      buzz(this.config!);
+      this.dimValue=start;
+      const step=()=>{
+        this.dimValue=Math.max(1,this.dimValue-4);
+        this.brightness.input(this.dimValue,send,this.config?.live_dimming!==false);
+        if(this.dimValue===1) window.clearInterval(this.repeat);
+      };
+      this.repeat=window.setInterval(step,120);
+      step();
+    },500);
+  }
+
+  private endDim(commit:boolean,send?:(value:number)=>Promise<unknown>){
+    clearTimeout(this.hold);
+    clearInterval(this.repeat);
+    if(this.dimmed && commit && send) void this.brightness.commit(this.dimValue,send);
+    else if(this.dimmed) this.brightness.cancel();
   }
 
   static getConfigForm() {
@@ -49,6 +106,7 @@ class SpireLightTest extends LitElement {
     if (!this.hass || !this.config || this.busy) return;
     const entity_id = this.config.entity;
     this.brightness.cancel();
+    this.colors.cancel();
     this.busy = true;
     this.error = "";
     try {
@@ -93,6 +151,9 @@ class SpireLightTest extends LitElement {
     const showTemp = this.draft.kelvin !== undefined ||
       (this.draft.hue === undefined && this.draft.saturation === undefined && (a.color_mode === "color_temp" || !color));
     const accent = showTemp ? tint(kelvin) : pick(hue,saturation);
+    const colorPayload=(key:Channel,n:number)=>key==="kelvin" ? {color_temp_kelvin:n}
+      : {hs_color:[key==="hue"?n:hue,key==="saturation"?n:saturation]};
+    const sendColor=(key:Channel)=>(n:number)=>this.hass!.callService("light","turn_on",colorPayload(key,n),{entity_id});
     const slider = (key:Channel,label:string,min:number,max:number,unit:string) => html`
       <label class=${key}>
         ${key==="brightness" ? nothing : html`<span>${label}</span><output>${values[key]}${unit}</output>`}
@@ -105,21 +166,31 @@ class SpireLightTest extends LitElement {
               return;
             }
             this.draft[key]=n;
+            if(this.config?.live_color!==false) this.colors.input(n,sendColor(key),true);
             this.requestUpdate();
           }}
-          @pointercancel=${()=>{if (key === "brightness") this.brightness.cancel(); else {this.draft={};this.requestUpdate()}}}
+          @pointercancel=${()=>{if (key === "brightness") this.brightness.cancel(); else {this.colors.cancel();this.draft={};this.requestUpdate()}}}
           @change=${(e:Event)=>{
             const n=(e.target as HTMLInputElement).valueAsNumber;
             if (key === "brightness") return this.brightness.commit(n, setBrightness);
-            void this.send(key==="kelvin" ?
-              {color_temp_kelvin:n} : {hs_color:[key==="hue"?n:hue,key==="saturation"?n:saturation]});
+            if (this.config?.live_color===false) return this.send(colorPayload(key,n));
+            return this.colors.commit(n,sendColor(key)).then(()=>{
+              delete this.draft[key];this.requestUpdate();
+            });
           }}>
       </label>`;
-    return html`<ha-card style=${`--bulb:${accent};--hue:hsl(${hue} 100% 50%);--level:${lit?brightness:0}%`}>
+    const config=this.config;
+    const glow=config.dynamic_background===false?0:Math.round(8+brightness*.38);
+    return html`<ha-card class=${config.layout??"standard"} @click=${()=>buzz(config)}
+      style=${surface(config)+`--glow:${glow}%;--bulb:${accent};--hue:hsl(${hue} 100% 50%);--level:${lit?brightness:0}%`}>
       <div class="lamp ${this.config.show_brightness !== false && this.config.slider==="side"?"side":""} ${lit?"on":""}">
         <header>
           <button class="power" aria-label=${name+" power"} role="switch" aria-checked=${on}
-            ?disabled=${locked} @click=${()=>this.send({},on)}>
+            ?disabled=${locked} @contextmenu=${(e:Event)=>e.preventDefault()}
+            @pointerdown=${(e:PointerEvent)=>this.beginDim(e,brightness,setBrightness,dim&&on)}
+            @pointerup=${()=>this.endDim(true,setBrightness)}
+            @pointercancel=${()=>this.endDim(false)}
+            @click=${(e:MouseEvent)=>{if(!this.dimmed || !e.detail) void this.send(fade(config),on);this.dimmed=false}}>
             <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
               <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/>
             </svg>
@@ -127,8 +198,9 @@ class SpireLightTest extends LitElement {
           ${color||temp ? html`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
             @click=${()=>this.expanded=!this.expanded}></button>` : nothing}
         </header>
-        <div class="value">${lit && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</div>
-        <strong>${name}</strong>
+        ${this.actions.button(config,this.hass,lamp,html`
+          <span class="value">${lit && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</span>
+          <strong>${name}</strong>`)}
         ${dim && this.config.show_brightness !== false ? slider("brightness","Brightness",1,100,"%") : nothing}
       </div>
       ${this.expanded && (color||temp) ? html`<section>
@@ -144,18 +216,28 @@ class SpireLightTest extends LitElement {
             aria-label=${white?v+" K":["Rose","Amber","Yellow","Mint","Blue","Violet"][i]}
             style=${"--sample:"+(white?tint(v):pick(v,80))}
             @click=${()=>this.send(white?{color_temp_kelvin:v}:{hs_color:[v,80]})}></button>`)}</div>
+        ${!white && color?html`<div class="favorites">
+          <button ?disabled=${locked||this.favorites.length>=8}
+            @click=${()=>this.saveColors([...this.favorites,[hue,saturation]])}>+ Save color</button>
+          ${this.favorites.map(([h,s],i)=>html`<span>
+            <button class="saved" aria-label=${"Favorite "+(i+1)} style=${"--sample:"+pick(h,s)} ?disabled=${locked}
+              @click=${()=>this.send({hs_color:[h,s]})}></button>
+            <button aria-label=${"Remove favorite "+(i+1)} @click=${()=>this.saveColors(this.favorites.filter((_,j)=>j!==i))}>×</button>
+          </span>`)}
+        </div>`:nothing}
       </section>` : nothing}
-      ${this.error || this.brightness.error ? html`<p role="alert">${this.error || this.brightness.error}</p>`:nothing}
+      ${timerFor(this.hass,lamp,config)}
+      ${this.error || this.brightness.error || this.colors.error ? html`<p role="alert">${this.error || this.brightness.error || this.colors.error}</p>`:nothing}
     </ha-card>`;
   }
 
-  static styles = css`
+  static styles = [css`
     ha-card{display:block;overflow:hidden;border-radius:20px;color:var(--primary-text-color);--well:color-mix(in srgb,currentColor 9%,transparent)}
     .lamp,section{position:relative;padding:16px}
     .lamp{box-sizing:border-box;min-height:184px;overflow:hidden}
-    .on{background:radial-gradient(ellipse at var(--level) 105%,color-mix(in srgb,var(--bulb) 38%,transparent),transparent 70%)}
+    .on{background:radial-gradient(ellipse at var(--level) 105%,color-mix(in srgb,var(--bulb) var(--glow),transparent),transparent 70%)}
     .side{padding-right:44px}
-    .side.on{background:radial-gradient(ellipse at 105% calc(100% - var(--level)),color-mix(in srgb,var(--bulb) 38%,transparent),transparent 65%)}
+    .side.on{background:radial-gradient(ellipse at 105% calc(100% - var(--level)),color-mix(in srgb,var(--bulb) var(--glow),transparent),transparent 65%)}
     header,nav,.presets,label{display:flex;align-items:center;justify-content:space-between}
     button,input{cursor:pointer}
     button{border:none;background:none;font:inherit;color:inherit;min-height:44px;display:grid;place-items:center}
@@ -184,7 +266,21 @@ class SpireLightTest extends LitElement {
     .brightness input::-webkit-slider-thumb{opacity:0}
     .brightness input::-moz-range-thumb{opacity:0}
     p{color:var(--error-color);padding:12px}
-  `;
+    .gesture{display:block;text-align:left;padding:0;position:relative;z-index:1;max-width:100%}
+    .value{display:block}
+    .power{touch-action:none;user-select:none;-webkit-touch-callout:none}
+    .compact .lamp{min-height:115px;padding:10px 12px 34px}
+    .compact .side{padding-right:48px}
+    .compact header{float:right;gap:6px}
+    .compact .value{font-size:25px;line-height:32px;margin:0}
+    .compact .gesture{max-width:calc(100% - 100px)}
+    .expanded .lamp{min-height:210px}
+    .favorites,.favorites span{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+    .favorites span{background:var(--well);border-radius:24px}
+    .saved:before{content:"";display:block;background:var(--sample);width:26px;height:26px;border-radius:50%}
+    .favorites button{color:var(--primary-color)}
+    spire-countdown,spire-scheduler{padding:14px}
+  `,surfaceCSS];
 }
 registerCard("spire-light-test", SpireLightTest, "Spire Light Card",
   "Control brightness, color and white temperature for one light.", "light");

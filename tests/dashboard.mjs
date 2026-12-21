@@ -12,6 +12,8 @@ try {
     const url = new URL(route.request().url());
     if (url.pathname === "/hacsfiles/spire-card/spire-card.js")
       return route.fulfill({contentType: "text/javascript", body: js});
+    if (url.pathname === "/cover.svg") return route.fulfill({contentType:"image/svg+xml",body:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#174558"/><circle cx="65" cy="36" r="22" fill="#ffc170"/><path d="M0 24L65 92L100 55V100H0" fill="#429d98"/><path d="M0 53L100 82V100H0" fill="#122638"/></svg>'});
     if (url.pathname === "/") return route.fulfill({contentType: "text/html", body: `
       <style>
         body {margin:0; background:#10171f; font:16px/1.4 system-ui; color:#eff5fc;
@@ -52,16 +54,25 @@ try {
       column.append(card);
     }
     add("spire-media-player-card","media_player.study","Study speaker","playing",
-      {media_title:"Coastline",media_artist:"Evening Radio",volume_level:0.42,supported_features:1|4|16|32|128|256|16384});
+      {entity_picture:"/cover.svg",media_title:"Coastline",media_artist:"Evening Radio",volume_level:0.42,supported_features:1|4|16|32|128|256|16384});
+    states["sensor.temp"]={entity_id:"sensor.temp",state:"72°F",attributes:{}};
+    states["binary_sensor.motion"]={entity_id:"binary_sensor.motion",state:"on",attributes:{}};
+    states["fan.study"]={entity_id:"fan.study",state:"off",attributes:{friendly_name:"Ceiling fan"}};
     states["media_player.tv"] = {entity_id:"media_player.tv",state:"paused",
       attributes:{friendly_name:"TV",supported_features:16384}};
     add("spire-switch-card","switch.porch","Porch lights","off");
     add("spire-card","light.desk","Desk lamp","on",{brightness:158,supported_color_modes:["brightness"]});
     add("spire-light-test","light.bedroom","Bedside lamp","on",
       {brightness:184,supported_color_modes:["hs","color_temp"],hs_color:[29,78]});
+    const room=document.createElement("spire-room-card");
+    room.hass=hass;
+    room.setConfig({name:"Study",lights:["light.desk"],fan:"fan.study",temperature:"sensor.temp",
+      occupancy:"binary_sensor.motion",player:"media_player.study"});
+    const column=document.querySelector("article");
+    column.append(Object.assign(document.createElement("h2"),{textContent:"Spire Room Card"}),room);
   });
   assert.deepEqual(await page.evaluate(() => window.customCards.map(c => c.name).sort()),
-    ["Spire Light Card","Spire Media Player Card","Spire Switch Card","Spire Universal Card"]);
+    ["Spire Light Card","Spire Media Player Card","Spire Room Card","Spire Switch Card","Spire Universal Card"]);
   assert.equal(await page.locator("spire-scheduler").count(),0);
   await page.getByRole("button",{name:"Light color",exact:true}).click();
   await page.getByRole("slider",{name:"Hue",exact:true}).waitFor();
@@ -148,6 +159,56 @@ try {
   await page.mouse.up();
   await page.waitForTimeout(130);
   assert.equal((await takeCalls()).at(-1)[2].brightness_pct, final);
+  const room=page.locator("spire-room-card");
+  assert.equal(await room.getByText("Occupied").count(),1);
+  await room.getByRole("button",{name:"Room controls"}).click();
+  await room.getByRole("button",{name:"Ceiling fan power"}).click();
+  assert.deepEqual(await takeCalls(),[["fan","turn_on",{},{entity_id:"fan.study"}]]);
+  await room.getByRole("button",{name:"Room controls"}).click();
+  assert.ok(await media.locator(".cover").evaluate(el=>el.naturalWidth>0));
+  await media.evaluate(el=>{
+    const player=el.hass.states["media_player.study"];
+    Object.assign(player.attributes,{supported_features:player.attributes.supported_features|2|8|2048,
+      source_list:["TV","Radio"],source:"TV",media_duration:180,media_position:24});
+  });
+  await edit(media,{entity:"media_player.study",remote:"remote.tv",favorite_apps:"Radio",
+    commands:"UP,DOWN,LEFT,RIGHT,SELECT,BACK,HOME",collapse_volume:true});
+  await media.getByRole("button",{name:"Mute",exact:true}).click();
+  await media.getByRole("button",{name:"Radio",exact:true}).click();
+  await range(media,"Seek",64,"change");
+  await media.getByText("Remote",{exact:true}).click();
+  await media.getByRole("button",{name:"OK",exact:true}).click();
+  assert.deepEqual(await takeCalls(),[
+    ["media_player","volume_mute",{is_volume_muted:true},{entity_id:"media_player.study"}],
+    ["media_player","select_source",{source:"Radio"},{entity_id:"media_player.study"}],
+    ["media_player","media_seek",{seek_position:64},{entity_id:"media_player.study"}],
+    ["remote","send_command",{command:"SELECT"},{entity_id:"remote.tv"}]]);
+  await edit(light,{entity:"light.bedroom",layout:"expanded",transition:2,timer:true});
+  await light.locator(".power").click();
+  await light.locator(".gesture").dblclick();
+  assert.deepEqual(await takeCalls(),[
+    ["light","turn_off",{transition:2},{entity_id:"light.bedroom"}],
+    ["light","turn_on",{brightness_pct:100,transition:2},{entity_id:"light.bedroom"}]]);
+  await light.getByText("+ Save color",{exact:true}).click();
+  await light.getByRole("button",{name:"Favorite 1",exact:true}).click();
+  assert.deepEqual((await takeCalls())[0][2],{hs_color:[29,78]});
+  await light.getByRole("button",{name:"Remove favorite 1"}).click();
+  await range(light,"Hue",110);
+  assert.deepEqual((await takeCalls())[0][2],{hs_color:[110,78]});
+  await range(light,"Hue",150,"change");
+  assert.deepEqual((await takeCalls())[0][2],{hs_color:[150,78]});
+  await light.getByText("Start timer").click();
+  await light.getByText("Cancel",{exact:true}).click();
+  const power=await light.locator(".power").boundingBox();
+  await light.locator(".power").hover();
+  await page.mouse.down();
+  await page.waitForTimeout(710);
+  await page.mouse.up();
+  const dim=await takeCalls();
+  assert.ok(power && dim.length && dim.every(call=>call[1]==="turn_on" && call[2].brightness_pct<72));
+  await edit(plug,{entity:"switch.porch",layout:"compact",tap:"toggle",hold:"details",accent:[30,150,220]});
+  await plug.locator(".gesture").click();
+  assert.deepEqual(await takeCalls(),[["switch","turn_on",{},{entity_id:"switch.porch"}]]);
   assert.deepEqual(errors,[]);
 } finally {
   await browser.close();
