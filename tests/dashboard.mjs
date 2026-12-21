@@ -100,6 +100,54 @@ try {
     ["media_player","media_play",{},{entity_id:"media_player.tv"}],
     ["switch","turn_on",{},{entity_id:"switch.porch"}],
   ]);
+  // Dispatch range events separately so we can check calls before release.
+  const universal = page.locator("spire-card");
+  async function range(card, label, value, event="input") {
+    await card.getByRole("slider",{name:label, exact:true}).evaluate((el,[value,event])=>{
+      el.value = String(value);
+      el.dispatchEvent(new Event(event,{bubbles:true}));
+    },[value,event]);
+  }
+  const takeCalls = () => page.evaluate(() => window.calls.splice(0));
+  await takeCalls();
+  for (const slider of ["bottom","side"]) {
+    await edit(light,{entity:"light.bedroom",slider});
+    await range(light,"Brightness",16);
+    assert.deepEqual(await takeCalls(),[["light","turn_on",{brightness_pct:16},{entity_id:"light.bedroom"}]]);
+    await range(light,"Brightness",71,"change");
+    assert.deepEqual(await takeCalls(),[["light","turn_on",{brightness_pct:71},{entity_id:"light.bedroom"}]]);
+  }
+  await range(universal,"Brightness",32);
+  assert.deepEqual(await takeCalls(),[["light","turn_on",{brightness_pct:32},{entity_id:"light.desk"}]]);
+  await range(universal,"Brightness",32,"change");
+  await edit(media,{entity:"media_player.study"});
+  await range(media,"Volume",0);
+  assert.deepEqual(await takeCalls(),[["media_player","volume_set",{volume_level:0},{entity_id:"media_player.study"}]]);
+  await range(media,"Volume",58,"change");
+  assert.deepEqual(await takeCalls(),[["media_player","volume_set",{volume_level:0.58},{entity_id:"media_player.study"}]]);
+  await edit(media,{entity:"media_player.study",live_volume:false});
+  await range(media,"Volume",11);
+  assert.deepEqual(await takeCalls(),[]);
+  await range(media,"Volume",12,"change");
+  assert.deepEqual(await takeCalls(),[["media_player","volume_set",{volume_level:0.12},{entity_id:"media_player.study"}]]);
+  // Use a real pointer drag and inspect commands before mouseup.
+  await edit(light,{entity:"light.bedroom",slider:"bottom"});
+  const brightness = light.getByRole("slider",{name:"Brightness"});
+  await brightness.scrollIntoViewIfNeeded();
+  const box = await brightness.boundingBox();
+  const move = fraction => page.mouse.move(box.x + box.width * fraction, box.y + box.height/2);
+  await move(0.25);
+  await page.mouse.down();
+  await move(0.52);
+  await page.waitForTimeout(160);
+  const during = await takeCalls();
+  assert.ok(during.length >= 2);
+  assert.equal(during.at(-1)[2].brightness_pct, Number(await brightness.inputValue()));
+  await move(0.88);
+  const final = Number(await brightness.inputValue());
+  await page.mouse.up();
+  await page.waitForTimeout(130);
+  assert.equal((await takeCalls()).at(-1)[2].brightness_pct, final);
   assert.deepEqual(errors,[]);
 } finally {
   await browser.close();

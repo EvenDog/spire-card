@@ -2,6 +2,7 @@
 // and adds the right controls for that type of device.
 import { html, LitElement, nothing, type PropertyValues } from "lit";
 import "./scheduler";
+import { LiveSlider } from "./live-slider";
 import { cardForm, matchesDomain, registerCard } from "./editor";
 import { keyed } from "lit/directives/keyed.js";
 import { hasControls, renderControls } from "./entities";
@@ -9,6 +10,7 @@ import { cardStyles } from "./styles";
 import type { HomeAssistant, SpireCardConfig } from "./types";
 
 class SpireCard extends LitElement {
+  private slider = new LiveSlider(this);
   static styles = cardStyles;
   static readonly domain?: "media_player" | "switch";
 
@@ -77,6 +79,10 @@ class SpireCard extends LitElement {
     if (domain && !matchesDomain(config.entity, domain)) {
       throw new Error("Choose a " + domain.replace("_", " ") + " entity.");
     }
+    if (this.config?.entity !== config.entity ||
+        this.config.live_volume !== config.live_volume ||
+        this.config.live_dimming !== config.live_dimming ||
+        this.config.show_volume !== config.show_volume) this.slider.cancel();
     this.config = config;
   }
 
@@ -148,7 +154,8 @@ class SpireCard extends LitElement {
             ${this.config.show_state === false ? nothing :
               html`<span class="state">${this.hass.formatEntityState(entity)}</span>`}
           </button>
-          ${renderControls(this.hass, entity, this.config)}
+          ${renderControls(this.hass, entity, this.config, this.slider)}
+          ${this.slider.error ? html`<div role="alert">${this.slider.error}</div>` : nothing}
           ${this.hass.config?.components.includes("spire") &&
           this.hass.connection && /^(light|switch|fan|media_player)\./.test(entity.entity_id)
             ? keyed(entity.entity_id, html`<spire-scheduler

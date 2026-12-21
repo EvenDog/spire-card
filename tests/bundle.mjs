@@ -17,10 +17,10 @@ globalThis.customElements = {
 };
 for (const tag of [1, 2]) await import("../dist/" + filename + "?hacstag=" + tag);
 const expected = {
-  "spire-card": [undefined, "show_state"],
-  "spire-media-player-card": ["media_player", "show_state", "show_now_playing", "show_volume"],
+  "spire-card": [undefined, "show_state", "live_dimming", "live_volume"],
+  "spire-media-player-card": ["media_player", "show_state", "show_now_playing", "show_volume", "live_volume"],
   "spire-switch-card": ["switch", "show_state"],
-  "spire-light-test": ["light", "show_brightness", "slider"],
+  "spire-light-test": ["light", "show_brightness", "slider", "live_dimming"],
 };
 assert.deepEqual(window.customCards.map(c => c.type).sort(), Object.keys(expected).sort());
 for (const {type, getEntitySuggestion} of window.customCards) {

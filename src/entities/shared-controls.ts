@@ -1,6 +1,7 @@
 // The on/off switch and slider shared by different device types.
 import { html, type TemplateResult } from "lit";
 import type { HassEntity, HomeAssistant } from "../types";
+import type { LiveSlider } from "../live-slider";
 import { getDomain } from "./get-domain";
 
 /** Returns whether HA has lost contact with the device. */
@@ -41,6 +42,8 @@ export function renderToggle(
 }
 
 interface SliderOptions {
+  slider: LiveSlider;
+  live: boolean;
   label: string;
   value: number;
   valueText: string;
@@ -49,34 +52,23 @@ interface SliderOptions {
   sendValue: (value: number) => Promise<unknown>;
 }
 
-/** Returns a labeled percentage slider that sends its value when released. */
 export function renderSlider(options: SliderOptions): TemplateResult {
-  const { label, value, valueText, min, disabled, sendValue } = options;
-
-  // "async" lets us use "await" to wait for HA's response.
-  const handleChange = async (event: Event) => {
-    const slider = event.target as HTMLInputElement;
-    try {
-      await sendValue(slider.valueAsNumber);
-    } catch {
-      // HA shows the error itself. We just move the slider back.
-      slider.value = String(value);
-    }
-  };
-
-  // ".value" sets the slider's current position. Plain "value" would only set
-  // its starting position, so it wouldn't follow later changes from HA.
+  const { label, value, valueText, min, disabled, sendValue, slider, live } = options;
+  const percent = (event: Event) => (event.target as HTMLInputElement).valueAsNumber;
   return html`
     <label class="slider">
       <span>${label}</span>
-      <span>${valueText}</span>
+      <span>${slider.value === undefined ? valueText : slider.value + "%"}</span>
       <input
         type="range"
+        aria-label=${label}
         min=${min}
         max="100"
-        .value=${String(value)}
+        .value=${String(slider.value ?? value)}
         ?disabled=${disabled}
-        @change=${handleChange}
+        @input=${(e: Event) => slider.input(percent(e), sendValue, live)}
+        @pointercancel=${() => slider.cancel()}
+        @change=${(e: Event) => slider.commit(percent(e), sendValue)}
       />
     </label>
   `;

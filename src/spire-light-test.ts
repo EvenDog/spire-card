@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing } from "lit";
+import { LiveSlider } from "./live-slider";
 import { cardForm, registerCard } from "./editor";
 import type { HomeAssistant, SpireCardConfig } from "./types";
 
@@ -16,6 +17,7 @@ class SpireLightTest extends LitElement {
   declare white?: boolean;
   declare error: string;
   declare busy: boolean;
+  private brightness = new LiveSlider(this);
   private draft: Partial<Record<Channel,number>> = {};
 
   setConfig(config: NonNullable<SpireLightTest["config"]>) {
@@ -27,6 +29,10 @@ class SpireLightTest extends LitElement {
       this.white = undefined;
       this.error = "";
     }
+    if (this.config?.entity !== config.entity ||
+        this.config.live_dimming !== config.live_dimming ||
+        this.config.show_brightness !== config.show_brightness ||
+        this.config.slider !== config.slider) this.brightness.cancel();
     this.config = config;
   }
 
@@ -42,6 +48,7 @@ class SpireLightTest extends LitElement {
   private async send(data: Record<string,unknown>, off=false) {
     if (!this.hass || !this.config || this.busy) return;
     const entity_id = this.config.entity;
+    this.brightness.cancel();
     this.busy = true;
     this.error = "";
     try {
@@ -71,11 +78,15 @@ class SpireLightTest extends LitElement {
     const hs = Array.isArray(a.hs_color) ? a.hs_color : [32,53];
     const lo = Number(a.min_color_temp_kelvin || 2000);
     const hi = Number(a.max_color_temp_kelvin || 6500);
+    const entity_id = this.config.entity;
+    const setBrightness = (percent: number) => this.hass!.callService(
+      "light", "turn_on", {brightness_pct: percent}, {entity_id});
     const values = {
       hue: Math.round(hs[0]), saturation: Math.round(hs[1]),
-      brightness: clamp(Math.round(Number(a.brightness ?? 255)*100/255),1,100),
+      brightness: this.brightness.value ?? clamp(Math.round(Number(a.brightness ?? 255)*100/255),1,100),
       kelvin: clamp(Number(a.color_temp_kelvin || 3000),lo,hi), ...this.draft,
     };
+    const lit = on || this.brightness.value !== undefined;
     const {hue,saturation,kelvin,brightness} = values;
     const tint = (k:number) => `color-mix(in srgb,#ffae58,#cce6ff ${100*(k-lo)/Math.max(1,hi-lo)}%)`;
     const pick = (h:number,s:number) => `hsl(${h} 100% ${100-s/2}%)`;
@@ -88,18 +99,24 @@ class SpireLightTest extends LitElement {
         <input type="range" aria-label=${label} min=${min} max=${max} .value=${String(values[key])}
           ?disabled=${locked}
           @input=${(e:Event)=>{
-            this.draft[key]=(e.target as HTMLInputElement).valueAsNumber;
+            const n = (e.target as HTMLInputElement).valueAsNumber;
+            if (key === "brightness") {
+              this.brightness.input(n, setBrightness, this.config?.live_dimming !== false);
+              return;
+            }
+            this.draft[key]=n;
             this.requestUpdate();
           }}
-          @pointercancel=${()=>{this.draft={};this.requestUpdate()}}
+          @pointercancel=${()=>{if (key === "brightness") this.brightness.cancel(); else {this.draft={};this.requestUpdate()}}}
           @change=${(e:Event)=>{
             const n=(e.target as HTMLInputElement).valueAsNumber;
-            void this.send(key==="brightness" ? {brightness_pct:n} : key==="kelvin" ?
+            if (key === "brightness") return this.brightness.commit(n, setBrightness);
+            void this.send(key==="kelvin" ?
               {color_temp_kelvin:n} : {hs_color:[key==="hue"?n:hue,key==="saturation"?n:saturation]});
           }}>
       </label>`;
-    return html`<ha-card style=${`--bulb:${accent};--hue:hsl(${hue} 100% 50%);--level:${on?brightness:0}%`}>
-      <div class="lamp ${this.config.show_brightness !== false && this.config.slider==="side"?"side":""} ${on?"on":""}">
+    return html`<ha-card style=${`--bulb:${accent};--hue:hsl(${hue} 100% 50%);--level:${lit?brightness:0}%`}>
+      <div class="lamp ${this.config.show_brightness !== false && this.config.slider==="side"?"side":""} ${lit?"on":""}">
         <header>
           <button class="power" aria-label=${name+" power"} role="switch" aria-checked=${on}
             ?disabled=${locked} @click=${()=>this.send({},on)}>
@@ -110,7 +127,7 @@ class SpireLightTest extends LitElement {
           ${color||temp ? html`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
             @click=${()=>this.expanded=!this.expanded}></button>` : nothing}
         </header>
-        <div class="value">${on && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</div>
+        <div class="value">${lit && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</div>
         <strong>${name}</strong>
         ${dim && this.config.show_brightness !== false ? slider("brightness","Brightness",1,100,"%") : nothing}
       </div>
@@ -128,7 +145,7 @@ class SpireLightTest extends LitElement {
             style=${"--sample:"+(white?tint(v):pick(v,80))}
             @click=${()=>this.send(white?{color_temp_kelvin:v}:{hs_color:[v,80]})}></button>`)}</div>
       </section>` : nothing}
-      ${this.error ? html`<p role="alert">${this.error}</p>`:nothing}
+      ${this.error || this.brightness.error ? html`<p role="alert">${this.error || this.brightness.error}</p>`:nothing}
     </ha-card>`;
   }
 

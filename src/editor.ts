@@ -5,6 +5,8 @@ export type Domain = "media_player" | "switch" | "light";
 const labels: Record<string, string> = {
   entity: "Entity",
   name: "Display name",
+  live_dimming: "Live dimming",
+  live_volume: "Live volume",
   show_state: "Show device state",
   show_now_playing: "Show track and artist",
   show_volume: "Show volume slider",
@@ -31,6 +33,8 @@ export function cardForm(domain?: Domain) {
         }}},
       ] : [toggle("show_state")]),
       ...(domain === "media_player" ? [toggle("show_now_playing"), toggle("show_volume")] : []),
+      ...(!domain || domain === "light" ? [toggle("live_dimming")] : []),
+      ...(!domain || domain === "media_player" ? [toggle("live_volume")] : []),
     ],
     computeLabel: ({name}: {name: string}) => labels[name],
     computeHelper: ({name}: {name: string}) =>

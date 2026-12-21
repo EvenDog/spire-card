@@ -19,7 +19,7 @@ export function hasControls(entityId: string): boolean {
 }
 
 /** Returns the matching controls, or no controls if we don't support the domain. */
-export const renderControls: RenderControls = (hass, entity, config) => {
+export const renderControls: RenderControls = (hass, entity, config, slider) => {
   const renderForDomain = controlsByDomain[getDomain(entity.entity_id)];
-  return renderForDomain ? renderForDomain(hass, entity, config) : nothing;
+  return renderForDomain ? renderForDomain(hass, entity, config, slider) : nothing;
 };

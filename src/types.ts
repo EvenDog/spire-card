@@ -1,6 +1,7 @@
 // Describes the Home Assistant (HA) data this card uses.
 // An "interface" lists what an object contains so TypeScript can catch mistakes.
 // Interfaces are only used for checking and don't appear in the finished file.
+import type { LiveSlider } from "./live-slider";
 import type { nothing, TemplateResult } from "lit";
 
 /** One entity's current state, such as a light or sensor. */
@@ -40,6 +41,8 @@ export interface SpireCardConfig {
   type: string;
   entity: string;
   name?: string;
+  live_dimming?: boolean;
+  live_volume?: boolean;
   show_state?: boolean;
   show_volume?: boolean;
   show_now_playing?: boolean;
@@ -71,5 +74,6 @@ declare global {
 export type RenderControls = (
   hass: HomeAssistant,
   entity: HassEntity,
-  config?: SpireCardConfig,
+  config: SpireCardConfig,
+  slider: LiveSlider,
 ) => TemplateResult | typeof nothing;

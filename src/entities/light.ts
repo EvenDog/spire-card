@@ -23,7 +23,7 @@ function getBrightnessPercent(entity: HassEntity): number {
 }
 
 /** Returns an on/off switch, plus a brightness slider if the light can dim. */
-export const renderLight: RenderControls = (hass, entity) => {
+export const renderLight: RenderControls = (hass, entity, config, slider) => {
   const isOn = entity.state === "on";
   const brightness = getBrightnessPercent(entity);
 
@@ -34,6 +34,7 @@ export const renderLight: RenderControls = (hass, entity) => {
     ${canDim(entity)
       ? renderSlider({
           label: "Brightness",
+          slider, live: config.live_dimming !== false,
           value: brightness,
           valueText: isOn ? `${brightness}%` : "–",
           min: 1,

@@ -21,7 +21,13 @@ Install four Home Assistant dashboard cards with a single HACS download. Choose 
 
 Controls depend on the device. Turn on a speaker or TV to see supported playback buttons. The volume slider needs a player that reports its volume and allows setting it. For supported lights, tap the color swatch to change color or white temperature.
 
-### Updating from 1.0.0
+### Live controls in 1.2.0
+
+Brightness and volume change as you drag. Live dimming works with the bottom and right-side light sliders. The universal card follows the same settings for lights and media players. In the card editor, turn off **Live dimming** or **Live volume** to send changes only on release. Both are on by default, including on existing cards.
+
+During a drag, Spire sends at most one update every 100 ms and keeps only the latest position while a device responds. Release commits the final position without the normal delay. Device response time can vary. Color and white temperature still update on release.
+
+### Updating from earlier versions
 
 In HACS, open **Spire Card**, update and reload the dashboard. Existing Spire Card instances now use the **Spire Universal Card** editor. Both original card types retain their saved settings. To get the extra media display options, add a **Spire Media Player Card**. If you see only two cards or a code editor, refresh the app and check for an older Spire resource.
 

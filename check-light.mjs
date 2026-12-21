@@ -12,7 +12,7 @@ const entity="light.test";
 const attrs={supported_color_modes:["xy","color_temp"],hs_color:[25,50],brightness:128,min_color_temp_kelvin:2200,max_color_temp_kelvin:5500};
 card.hass={states:{[entity]:{state:"on",attributes:attrs}},callService:async(...args)=>calls.push(args),formatEntityState:()=>"On"};
 assert.throws(()=>card.setConfig({entity:"switch.desk"}));
-card.setConfig({entity});
+card.setConfig({entity, live_dimming:false});
 card.expanded=true;
 function sliders(template) {
   if(Array.isArray(template))return template.flatMap(sliders);

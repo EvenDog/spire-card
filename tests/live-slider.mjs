@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import {build} from "vite";
+const {output} = await build({configFile:false,logLevel:"silent",
+  build:{write:false,ssr:"src/live-slider.ts",target:"esnext"}});
+const {LiveSlider} = await import("data:text/javascript,"+encodeURIComponent(output[0].code));
+let disconnect;
+const slider = new LiveSlider({
+  requestUpdate(){},
+  addController(controller){disconnect=controller.hostDisconnected;}
+});
+const calls=[];
+const send=async value=>{calls.push(value)};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+slider.input(10,send,true);
+for(let i=11;i<=40;i++) slider.input(i,send,true);
+await wait(50);
+assert.deepEqual(calls,[10]);
+await wait(80);
+assert.deepEqual(calls,[10,40]);
+slider.input(66,send,true);
+await slider.commit(73,send);
+await wait(120);
+assert.deepEqual(calls,[10,40,73]);
+assert.equal(slider.value,undefined);
+calls.length=0;
+slider.input(25,send,false);
+await slider.commit(25,send);
+assert.deepEqual(calls,[25]);
+slider.cancel();
+let done;
+const slow = n=>new Promise(resolve=>{calls.push(n);done=resolve});
+slider.input(12,slow,true);
+slider.input(18,send,true);
+slider.commit(29,send);
+assert.deepEqual(calls,[25,12]);
+done();
+await wait(0);
+assert.deepEqual(calls,[25,12,29]);
+slider.cancel();
+slider.input(45,send,true);
+slider.input(50,send,true);
+disconnect();
+await wait(130);
+assert.deepEqual(calls,[25,12,29,45]);
+slider.input(42,async()=>{throw Error("offline")},true);
+await slider.commit(42,send);
+await wait(0);
+assert.equal(calls.at(-1),42);
+await slider.commit(72,async()=>{throw Error("offline")});
+assert.equal(slider.error,"offline");
+console.log("Live slider rate limit, release, slow device, disconnect and retry checks passed.");
