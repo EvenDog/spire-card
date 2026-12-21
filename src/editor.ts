@@ -54,6 +54,7 @@ export function cardForm(domain?: Domain) {
     computeLabel: ({name,label}: {name: string;label?:string}) => label ?? labels[name],
     computeHelper: ({name}: {name: string}) =>
       name === "icon" ? "Shown large and faint behind the card. Clear it to use the "+(domain==="light"?"light":"entity")+"’s own icon." :
+      name === "height" ? heightHelp :
       name === "name" ? "Leave blank to use the entity name." :
       name === "timer" ? "Without the Spire integration, keep this card open for timers." :
       name === "commands" ? "Defaults to Android TV commands. Leave blank for Android TV." :
@@ -91,6 +92,8 @@ export const textField = (name:string,label:string) => ({name,label,selector:{te
 export const scale = (name:string,label:string,max:number,value:number,step=1) =>
   ({name,label,default:value,selector:{number:{min:0,max,step,mode:"slider"}}});
 
+export const heightHelp = "0 lets the layout decide. A card never gets shorter than its contents, so choose Mini for the slimmest card.";
+
 export function appearance(domain?:Domain | "room") {
   const actions = [["details","More info"], ["none","Do nothing"]];
   if (domain === "room") actions.unshift(["expand","Expand or collapse"]);
@@ -98,7 +101,8 @@ export function appearance(domain?:Domain | "room") {
   if (!domain || domain === "light") actions.push(["full","Full brightness"]);
   if (!domain || domain === "media_player") actions.push(["play","Play or pause"]);
   return [
-    menu("layout","Layout","standard",[["compact","Compact"],["standard","Standard"],["expanded","Expanded"]]),
+    menu("layout","Layout","standard",[["mini","Mini"],["compact","Compact"],["standard","Standard"],["expanded","Expanded"]]),
+    scale("height","Minimum card height (px)",400,0),
     {name:"icon",label:"Background icon",selector:{icon:{}},
       ...(domain==="light"?{context:{icon_entity:"entity"}}:{})},
     {name:"accent",label:"Accent color",selector:{color_rgb:{}}},

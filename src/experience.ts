@@ -10,7 +10,9 @@ export function surface(config:Appearance) {
   const color = config.accent;
   const accent = Array.isArray(color) && color.length===3 && color.every(Number.isFinite)
     ? "--primary-color:rgb("+color.join(" ")+");" : "";
-  return accent + "--round:"+Number(config.radius??18)+"px;--opacity:"+(100-Number(config.transparency??0))+"%;";
+  // Only set when the user chose a height, so each layout keeps its own default.
+  const height = Number(config.height)>0 ? "--spire-height:"+Number(config.height)+"px;" : "";
+  return accent + height + "--round:"+Number(config.radius??18)+"px;--opacity:"+(100-Number(config.transparency??0))+"%;";
 }
 export function changed(config:Appearance, entity?:HassEntity) {
   if (!config.show_changed || !entity?.last_changed) return nothing;
@@ -56,6 +58,8 @@ export const surfaceCSS = css`
   .backdrop.active{color:#000;opacity:.12}
   .backdrop.active.dark{opacity:.4}
   .compact .backdrop{width:100px;height:100px;--mdc-icon-size:100px;right:-16px;top:min(50%,54px)}
+  /* In Mini the icon sits left of the button on the right edge, so it stays visible. */
+  .mini .backdrop{width:64px;height:64px;--mdc-icon-size:64px;right:64px;top:min(50%,36px)}
 `;
 
 export class Gestures {

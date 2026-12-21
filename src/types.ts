@@ -91,7 +91,9 @@ export type RenderControls = (
 
 export type Shortcut = "details" | "toggle" | "full" | "play" | "none" | "expand";
 export interface Appearance {
-  layout?: "compact" | "standard" | "expanded";
+  layout?: "mini" | "compact" | "standard" | "expanded";
+  /** The shortest the card may be, in pixels. 0 or missing lets the layout decide. */
+  height?: number;
   icon?: string;
   accent?: number[];
   radius?: number;

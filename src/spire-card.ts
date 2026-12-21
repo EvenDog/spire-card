@@ -67,7 +67,7 @@ class SpireCard extends LitElement {
    * layout uses to balance its columns. Heights vary, so 3 is a middle value.
    */
   getCardSize(): number {
-    return this.config?.layout==="compact"?2:this.config?.layout==="expanded"?5:3;
+    return this.config?.layout==="mini"?1:this.config?.layout==="compact"?2:this.config?.layout==="expanded"?5:3;
   }
 
   /**

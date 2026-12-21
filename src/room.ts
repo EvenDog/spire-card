@@ -1,6 +1,6 @@
 import {LitElement,css,html,nothing} from "lit";
 import {repeat} from "lit/directives/repeat.js";
-import {appearance,field,registerCard,scale,textField} from "./editor";
+import {appearance,field,heightHelp,registerCard,scale,textField} from "./editor";
 import {Gestures,backdrop,buzz,fade,surface,surfaceCSS} from "./experience";
 import type {Appearance,HomeAssistant} from "./types";
 import {timerFor} from "./timer";
@@ -34,7 +34,7 @@ class SpireRoom extends LitElement {
       {name:"timer_target",label:"Countdown device",selector:{entity:{
         filter:{domain:["light","fan","media_player","switch"]}}}},
     ],computeLabel:(f:{label:string})=>f.label,
-    computeHelper:(f:{name:string})=>f.name==="icon"?"Shown large and faint behind the card.":f.name==="timer_target"?
+    computeHelper:(f:{name:string})=>f.name==="height"?heightHelp:f.name==="icon"?"Shown large and faint behind the card.":f.name==="timer_target"?
       "Select the device this timer controls. Keep the card open without the Spire integration.":undefined};
   }
 
@@ -110,7 +110,7 @@ class SpireRoom extends LitElement {
     </ha-card>`;
   }
   static styles=[surfaceCSS,css`
-    ha-card{padding:18px;color:var(--primary-text-color)}
+    ha-card{padding:18px;color:var(--primary-text-color);box-sizing:border-box;min-height:var(--spire-height,0px)}
     .compact{padding:10px}.expanded{padding:22px}
     .row,.summary{display:flex;align-items:center;gap:8px}
     .summary{flex-wrap:wrap;margin:10px 0;font-size:13px}
@@ -121,6 +121,8 @@ class SpireRoom extends LitElement {
     button{cursor:pointer;background:none;border:0;font:inherit;color:inherit;min-height:40px;min-width:40px;padding:0}
     .device,.header{flex:1;text-align:left;overflow-wrap:anywhere}
     small{display:block;color:var(--secondary-text-color)}
+    .mini{padding:4px 12px}.mini .summary{margin:2px 0 6px}
+    .mini button{min-height:32px;min-width:32px}.mini strong,.mini b{font-size:1.05em}
   `];
 }
 registerCard("spire-room-card",SpireRoom,"Spire Room Card","See room conditions and expand to control individual devices.");

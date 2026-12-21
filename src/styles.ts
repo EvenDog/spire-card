@@ -7,6 +7,14 @@ export const cardStyles = css`
     opacity:.24;pointer-events:none;z-index:-1}
   .cover{float:left;width:64px;height:64px;object-fit:cover;border-radius:12px;margin-right:12px}
   .header{min-height:42px;min-width:0}
+  /* Mini: tighter spacing, with the state beside the name instead of under it. */
+  .mini .content{gap:4px;padding:6px 12px}
+  .mini .header{min-height:32px}
+  .mini .header > span{display:inline}
+  .mini .state{margin-inline-start:6px}
+  .mini .cover{width:32px;height:32px;border-radius:6px;margin-right:8px}
+  .mini .media-button{flex-basis:32px;padding:6px}
+  .mini .slider input{height:20px}
   .compact .content{gap:7px;padding:10px 12px}
   .compact .cover{width:40px;height:40px;border-radius:8px}
   .compact .media-button{flex-basis:38px;padding:8px}
@@ -21,6 +29,10 @@ export const cardStyles = css`
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 16px;
     align-items: center;
+    /* Keeps rows at the top when a minimum height makes the card taller. */
+    align-content: start;
+    box-sizing: border-box;
+    min-height: var(--spire-height, 0px);
     padding: 16px;
     color: var(--primary-text-color);
   }

@@ -8,6 +8,9 @@ import type { HomeAssistant, SpireCardConfig } from "./types";
 type Channel = "hue" | "saturation" | "kelvin" | "brightness";
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+// The six color dots before the user replaces any: a name and a hue.
+const BUILT_IN:[string,number][]=[["Rose",350],["Amber",29],["Yellow",55],["Mint",150],["Blue",210],["Violet",275]];
+
 class SpireLightTest extends LitElement {
   static properties = {
     hass: {attribute: false}, config: {state: true}, expanded: {state: true},
@@ -23,6 +26,10 @@ class SpireLightTest extends LitElement {
   private colors = new LiveSlider(this);
   private colorChannel?: Channel;
   private favorites: number[][]=[];
+  // The six color dots. Each is [hue, saturation], and starts as a built-in color.
+  private presets: number[][]=BUILT_IN.map(([,h])=>[h,80]);
+  private swapTimer?: ReturnType<typeof setTimeout>;
+  private swapped=false;
   private hold?:number;
   private repeat?:number;
   private dimmed=false;
@@ -37,10 +44,9 @@ class SpireLightTest extends LitElement {
       this.endDim(false);
       this.draft = {};
       this.expanded = config.layout==="expanded";
-      try {
-        const stored:unknown=JSON.parse(localStorage.getItem("spire.colors."+config.entity)??"[]");
-        this.favorites=Array.isArray(stored)?stored.filter(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)).slice(0,8):[];
-      } catch {this.favorites=[]}
+      this.favorites=this.loadColors("colors",config.entity).slice(0,8);
+      const presets=this.loadColors("presets",config.entity);
+      this.presets=BUILT_IN.map(([,h],i)=>presets[i]??[h,80]);
       this.white = undefined;
       this.error = "";
     }
@@ -54,18 +60,48 @@ class SpireLightTest extends LitElement {
     this.config = config;
   }
 
-  private saveColors(next:number[][]){
+  /**
+   * Reads one list of colors that this browser saved for a light. "list" is
+   * "colors" for the user's saved colors or "presets" for the six color dots.
+   * Returns the valid [hue, saturation] pairs, or an empty list.
+   */
+  private loadColors(list:"colors"|"presets",entity:string):number[][]{
     try {
-      localStorage.setItem("spire.colors."+this.config!.entity,JSON.stringify(next));
-      this.favorites=next;
+      const stored:unknown=JSON.parse(localStorage.getItem("spire."+list+"."+entity)??"[]");
+      return Array.isArray(stored)?stored.filter(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)):[];
+    } catch {return []}
+  }
+
+  /** Saves one list of colors in this browser, then shows the new list. */
+  private saveColors(next:number[][],list:"colors"|"presets"="colors"){
+    try {
+      localStorage.setItem("spire."+list+"."+this.config!.entity,JSON.stringify(next));
+      if(list==="presets") this.presets=next; else this.favorites=next;
       this.error="";
       this.requestUpdate();
     } catch {this.error="This browser cannot save favorites."}
   }
 
+  /**
+   * Starts a press on a color dot. If it lasts about half a second, "replace"
+   * runs, and "swapped" tells the tap that follows not to apply the old color.
+   */
+  private pressColor(replace:()=>void){
+    this.swapped=false;
+    clearTimeout(this.swapTimer);
+    this.swapTimer=setTimeout(()=>{this.swapped=true;buzz(this.config!);replace()},550);
+  }
+
+  /** Stops a press that slid off the dot or was interrupted, so nothing is replaced. */
+  private cancelColor(){
+    clearTimeout(this.swapTimer);
+    this.swapped=false;
+  }
+
   disconnectedCallback(){
     super.disconnectedCallback();
     this.endDim(false);
+    this.cancelColor();
   }
 
   private beginDim(event:PointerEvent,start:number,send:(value:number)=>Promise<unknown>,dim:boolean){
@@ -185,6 +221,14 @@ class SpireLightTest extends LitElement {
             });
           }}>
       </label>`;
+    // One color dot. A tap applies its color. Holding it replaces it with the
+    // light's current color, so "replace" says which saved list to change.
+    const dot=(label:string,kind:string,[h,s]:number[],replace:()=>void)=>html`<button class=${kind}
+      aria-label=${label} title="Hold to replace with the current color" style=${"--sample:"+pick(h,s)} ?disabled=${locked}
+      @pointerdown=${(e:PointerEvent)=>{if(e.button===0) this.pressColor(replace)}}
+      @pointerup=${()=>clearTimeout(this.swapTimer)} @pointerleave=${()=>this.cancelColor()}
+      @pointercancel=${()=>this.cancelColor()} @contextmenu=${(e:Event)=>e.preventDefault()}
+      @click=${()=>{if(this.swapped) this.swapped=false; else void this.send({hs_color:[h,s]})}}></button>`;
     const config=this.config;
     const glow=config.dynamic_background===false?0:Math.round(8+brightness*.38);
     return html`<ha-card class=${config.layout??"standard"} @click=${()=>buzz(config)}
@@ -218,17 +262,17 @@ class SpireLightTest extends LitElement {
         </nav>` : nothing}
         ${white ? slider("kelvin","Temperature",lo,hi," K") : html`
           ${slider("hue","Hue",0,360,"°")}${slider("saturation","Saturation",0,100,"%")}`}
-        <div class="presets">${(white ? Array.from({length:6},(_,i)=>Math.round(lo+(hi-lo)*i/5)) :
-          [350,29,55,150,210,275]).map((v,i)=>html`<button ?disabled=${locked}
-            aria-label=${white?v+" K":["Rose","Amber","Yellow","Mint","Blue","Violet"][i]}
-            style=${"--sample:"+(white?tint(v):pick(v,80))}
-            @click=${()=>this.send(white?{color_temp_kelvin:v}:{hs_color:[v,80]})}></button>`)}</div>
+        <div class="presets">${white ? Array.from({length:6},(_,i)=>Math.round(lo+(hi-lo)*i/5)).map(v=>html`
+          <button ?disabled=${locked} aria-label=${v+" K"} style=${"--sample:"+tint(v)}
+            @click=${()=>this.send({color_temp_kelvin:v})}></button>`) :
+          this.presets.map((c,i)=>dot(c[0]===BUILT_IN[i][1]&&c[1]===80?BUILT_IN[i][0]:"Color "+(i+1),"",c,
+            ()=>this.saveColors(this.presets.map((old,j)=>j===i?[hue,saturation]:old),"presets")))}</div>
         ${!white && color?html`<div class="favorites">
           <button ?disabled=${locked||this.favorites.length>=8}
             @click=${()=>this.saveColors([...this.favorites,[hue,saturation]])}>+ Save color</button>
-          ${this.favorites.map(([h,s],i)=>html`<span>
-            <button class="saved" aria-label=${"Favorite "+(i+1)} style=${"--sample:"+pick(h,s)} ?disabled=${locked}
-              @click=${()=>this.send({hs_color:[h,s]})}></button>
+          ${this.favorites.map((c,i)=>html`<span>
+            ${dot("Favorite "+(i+1),"saved",c,
+              ()=>this.saveColors(this.favorites.map((old,j)=>j===i?[hue,saturation]:old)))}
             <button aria-label=${"Remove favorite "+(i+1)} @click=${()=>this.saveColors(this.favorites.filter((_,j)=>j!==i))}>×</button>
           </span>`)}
         </div>`:nothing}
@@ -241,7 +285,7 @@ class SpireLightTest extends LitElement {
   static styles = [css`
     ha-card{display:block;overflow:hidden;border-radius:20px;color:var(--primary-text-color);--well:color-mix(in srgb,currentColor 9%,transparent)}
     .lamp,section{position:relative;padding:16px}
-    .lamp{box-sizing:border-box;min-height:184px;overflow:hidden;isolation:isolate}
+    .lamp{box-sizing:border-box;min-height:var(--spire-height,184px);overflow:hidden;isolation:isolate}
     .lamp .backdrop{top:50%}
     .on{background:radial-gradient(ellipse at var(--level) 105%,color-mix(in srgb,var(--bulb) var(--glow),transparent),transparent 70%)}
     .side{padding-right:44px}
@@ -277,16 +321,32 @@ class SpireLightTest extends LitElement {
     .gesture{display:block;text-align:left;padding:0;position:relative;z-index:1;max-width:100%}
     .value{display:block}
     .power{touch-action:none;user-select:none;-webkit-touch-callout:none}
-    .compact .lamp{min-height:115px;padding:10px 12px 34px}
+    .compact .lamp{min-height:var(--spire-height,115px);padding:10px 12px 34px}
     .compact .side{padding-right:48px}
     .compact header{float:right;gap:6px}
     .compact .value{font-size:25px;line-height:32px;margin:0}
     .compact .gesture{max-width:calc(100% - 100px)}
-    .expanded .lamp{min-height:210px}
+    .expanded .lamp{min-height:var(--spire-height,210px)}
+    /* Mini: one slim row with the power button, name and color dot side by side.
+       "display:contents" removes the header's own box, so its two buttons join
+       that row, and "order" moves the color dot to the end. */
+    .mini .lamp{display:flex;align-items:center;gap:10px;min-height:var(--spire-height,58px);padding:6px 12px 16px}
+    .mini header{display:contents}
+    .mini .lamp button{min-height:36px}
+    .mini .power,.mini .dot{width:36px;flex:none}
+    .mini .dot{order:1}
+    .mini .gesture{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1;min-width:0}
+    .mini strong{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .mini .value{order:1;margin:0;font:400 13px/16px system-ui;color:var(--secondary-text-color)}
+    .mini .stamp{order:2}
+    .mini .brightness input{height:16px}
+    .mini .side{padding:6px 48px 6px 12px}
+    .mini .side input{height:100%}
     .favorites,.favorites span{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
     .favorites span{background:var(--well);border-radius:24px}
     .saved:before{content:"";display:block;background:var(--sample);width:26px;height:26px;border-radius:50%}
     .favorites button{color:var(--primary-color)}
+    .presets button,.saved{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
     spire-countdown,spire-scheduler{padding:14px}
   `,surfaceCSS];
 }

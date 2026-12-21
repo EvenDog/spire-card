@@ -28,7 +28,7 @@ Controls depend on the device. Turn on a speaker or TV to see supported playback
 
 **Background icon** — Every card draws a large, faint copy of its icon behind the text, and no longer shows a small icon beside the name. Edit a card and open **Background icon**. Search for `floor-lamp` and select `mdi:floor-lamp`, then save. Clear the field to follow the entity’s Home Assistant icon. The Light Card’s round power button always shows a bulb. Media players show album artwork instead while it loads successfully, and the Room Card shows a background icon only when you choose one.
 
-**Lighting** — On Spire Light Card, double-tap the light name or brightness readout for full brightness. Hold the power button while the lamp is on to dim, then release to stop. Tap the color dot for color and white controls. Select **Save color** to store up to eight hue and saturation combinations per light in this browser. Tap a favorite to apply it or its × to remove it. Saved colors stay on this device. Use **Power fade** for gradual on/off changes on lights that support transitions. Zero uses the device default.
+**Lighting** — On Spire Light Card, double-tap the light name or brightness readout for full brightness. Hold the power button while the lamp is on to dim, then release to stop. Tap the color dot for color and white controls. Select **Save color** to store up to eight hue and saturation combinations per light in this browser. Tap a favorite to apply it or its × to remove it. Hold any color dot for half a second, built-in or saved, to replace it with the light’s current color. Saved and replaced colors stay on this device. Use **Power fade** for gradual on/off changes on lights that support transitions. Zero uses the device default.
 
 **Media** — Artwork and playback progress use the player’s reported metadata. Drag the progress bar to seek on compatible players. Mute and source controls appear when supported. Enter exact source names separated by commas in **Favorite sources or apps** to create shortcuts, for example `Netflix, Plex`. Only apps in the player’s source list appear. Enable **Collapse volume slider** to open the slider on demand.
 
@@ -36,7 +36,7 @@ Controls depend on the device. Turn on a speaker or TV to see supported playback
 
 **Live controls** — Brightness, color, temperature and volume update while dragging. The editor lets you switch back to release-only updates. Live sliders send at most one intermediate command every 100 ms and commit the final position on release.
 
-**Appearance and actions** — Pick Compact, Standard or Expanded and adjust the icon, accent, corner radius, transparency and last-change timestamp. Set tap, double-tap and hold actions on the name area independently of the power button. Haptic feedback uses the browser vibration API on supported devices.
+**Appearance and actions** — Pick Mini, Compact, Standard or Expanded. Mini is the slimmest: on Spire Light Card it is a single row with the power button, name, brightness readout, color dot and brightness bar. **Minimum card height** makes any layout taller; a card never gets shorter than its contents. Adjust the icon, accent, corner radius, transparency and last-change timestamp. Set tap, double-tap and hold actions on the name area independently of the power button. Haptic feedback uses the browser vibration API on supported devices.
 
 ### Countdowns
 

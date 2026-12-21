@@ -30,8 +30,10 @@ for (const {type, getEntitySuggestion} of window.customCards) {
   const form = Card.getConfigForm();
   const fields = form.schema.map(f=>f.name);
   assert.equal(new Set(fields).size,fields.length);
-  for(const k of ["layout","icon","accent","radius","transparency","timer","name","show_changed","haptics","tap","hold","double_tap",...options])
+  for(const k of ["layout","height","icon","accent","radius","transparency","timer","name","show_changed","haptics","tap","hold","double_tap",...options])
     assert.ok(fields.includes(k),k);
+  assert.ok(form.schema.find(f=>f.name==="layout").selector.select.options.some(o=>o.value==="mini"));
+  assert.ok(form.computeHelper({name:"height"}));
   for (const field of form.schema) assert.ok(form.computeLabel(field));
   if(type==="spire-room-card"){
     assert.equal(form.schema.find(f=>f.name==="lights").selector.entity.multiple,true);

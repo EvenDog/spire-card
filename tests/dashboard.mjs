@@ -257,6 +257,46 @@ try {
   await light.getByText("+ Save color",{exact:true}).click();
   await light.getByRole("button",{name:"Favorite 1",exact:true}).click();
   assert.deepEqual((await takeCalls())[0][2],{hs_color:[29,78]});
+  // Holding a color dot replaces it with the light's current color. A tap applies it.
+  const dot = name => light.getByRole("button",{name,exact:true});
+  async function hold(name) {
+    await dot(name).hover();
+    await page.mouse.down();
+    await page.waitForTimeout(700);
+    await page.mouse.up();
+  }
+  await dot("Rose").click();
+  assert.deepEqual((await takeCalls())[0][2],{hs_color:[350,80]});
+  await hold("Rose");
+  assert.deepEqual(await takeCalls(),[]);
+  assert.equal(await dot("Rose").count(),0);
+  await dot("Color 1").click();
+  assert.deepEqual((await takeCalls())[0][2],{hs_color:[29,78]});
+  // A short press that slides off the dot replaces nothing.
+  await dot("Amber").hover();
+  await page.mouse.down();
+  await page.mouse.move(0,0);
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  assert.equal(await dot("Amber").count(),1);
+  // The user's own saved colors are replaced the same way.
+  const recolor = hs => light.evaluate(async (el,hs)=>{
+    const lamp=el.hass.states["light.bedroom"];
+    el.hass={...el.hass,states:{...el.hass.states,"light.bedroom":{...lamp,attributes:{...lamp.attributes,hs_color:hs}}}};
+    await el.updateComplete;
+  },hs);
+  await recolor([200,50]);
+  await hold("Favorite 1");
+  await recolor([29,78]);
+  await dot("Favorite 1").click();
+  assert.deepEqual(await takeCalls(),[["light","turn_on",{hs_color:[200,50]},{entity_id:"light.bedroom"}]]);
+  // Replaced dots are saved in the browser, so they return when the card loads again.
+  const lightConfig={entity:"light.bedroom",layout:"expanded",transition:2,timer:true,icon:"mdi:floor-lamp"};
+  await edit(light,{entity:"light.desk"});
+  await edit(light,lightConfig);
+  assert.equal(await dot("Color 1").count(),1);
+  assert.equal(await dot("Amber").count(),1);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem("spire.colors.light.bedroom"))),[[200,50]]);
   await light.getByRole("button",{name:"Remove favorite 1"}).click();
   await range(light,"Hue",110);
   assert.deepEqual((await takeCalls())[0][2],{hs_color:[110,78]});
@@ -275,6 +315,31 @@ try {
   await plug.locator(".gesture").click();
   assert.deepEqual(await takeCalls(),[["switch","turn_on",{},{entity_id:"switch.porch"}]]);
   assert.equal((await plug.locator(".backdrop svg").boundingBox()).width,100);
+  // Mini is one slim row that keeps the power button, readout, color dot and
+  // brightness bar. The minimum height can make a card taller, never clip it.
+  const tall = async locator => Math.round((await locator.boundingBox()).height);
+  await edit(light,{entity:"light.bedroom",layout:"compact"});
+  const compactHeight = await tall(light.locator(".lamp"));
+  await edit(light,{entity:"light.bedroom",layout:"mini"});
+  assert.ok(await tall(light.locator(".lamp")) <= 60 && compactHeight >= 115);
+  for (const part of [".power",".dot",".value",".brightness input"]) assert.ok(await light.locator(part).isVisible(),part);
+  await light.locator(".power").click();
+  await light.locator(".dot").click();
+  await light.getByRole("slider",{name:"Hue",exact:true}).waitFor();
+  assert.deepEqual(await takeCalls(),[["light","turn_off",{},{entity_id:"light.bedroom"}]]);
+  await edit(light,{entity:"light.bedroom",layout:"mini",height:120});
+  assert.equal(await tall(light.locator(".lamp")),120);
+  await edit(light,{entity:"light.bedroom",layout:"standard",height:20});
+  assert.ok(await tall(light.locator(".lamp")) > 100);
+  for (const card of [plug,universal,media,room]) {
+    await edit(card,{...await card.evaluate(el=>el.config),layout:"standard",height:0});
+    const standard = await tall(card);
+    await edit(card,{...await card.evaluate(el=>el.config),layout:"mini"});
+    assert.ok(await tall(card) < standard, await card.evaluate(el=>el.localName));
+    await edit(card,{...await card.evaluate(el=>el.config),height:400});
+    assert.ok(await tall(card) >= 400);
+    await edit(card,{...await card.evaluate(el=>el.config),layout:"standard",height:0});
+  }
   await page.clock.install();
   await edit(room,{name:"Study",timer:true,timer_target:"fan.study"});
   await room.getByRole("spinbutton").fill("1");

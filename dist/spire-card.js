@@ -58,23 +58,23 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, ee = (e, t) => !l(e, t), x = {
+}, x = (e, t) => !l(e, t), S = {
 	attribute: !0,
 	type: String,
 	converter: b,
 	reflect: !1,
 	useDefault: !1,
-	hasChanged: ee
+	hasChanged: x
 };
 Symbol.metadata ??= Symbol("metadata"), h.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var S = class extends HTMLElement {
+var C = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = x) {
+	static createProperty(e, t = S) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -100,7 +100,7 @@ var S = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? x;
+		return this.elementProperties.get(e) ?? S;
 	}
 	static _$Ei() {
 		if (this.hasOwnProperty(y("elementProperties"))) return;
@@ -187,7 +187,7 @@ var S = class extends HTMLElement {
 	requestUpdate(e, t, n, r = !1, i) {
 		if (e !== void 0) {
 			let a = this.constructor;
-			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? ee)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? x)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
 			this.C(e, t, n);
 		}
 		!1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -251,88 +251,88 @@ var S = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-S.elementStyles = [], S.shadowRootOptions = { mode: "open" }, S[y("elementProperties")] = /* @__PURE__ */ new Map(), S[y("finalized")] = /* @__PURE__ */ new Map(), v?.({ ReactiveElement: S }), (h.reactiveElementVersions ??= []).push("2.1.2");
+C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[y("elementProperties")] = /* @__PURE__ */ new Map(), C[y("finalized")] = /* @__PURE__ */ new Map(), v?.({ ReactiveElement: C }), (h.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
-var C = globalThis, w = (e) => e, T = C.trustedTypes, E = T ? T.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, D = "$lit$", O = `lit$${Math.random().toFixed(9).slice(2)}$`, te = "?" + O, ne = `<${te}>`, k = document, A = () => k.createComment(""), j = (e) => e === null || typeof e != "object" && typeof e != "function", re = Array.isArray, ie = (e) => re(e) || typeof e?.[Symbol.iterator] == "function", ae = "[ 	\n\f\r]", M = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, oe = /-->/g, se = />/g, N = RegExp(`>|${ae}(?:([^\\s"'>=/]+)(${ae}*=${ae}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), ce = /'/g, le = /"/g, ue = /^(?:script|style|textarea|title)$/i, de = (e) => (t, ...n) => ({
+var w = globalThis, T = (e) => e, E = w.trustedTypes, D = E ? E.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, O = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, ee = "?" + k, te = `<${ee}>`, A = document, j = () => A.createComment(""), M = (e) => e === null || typeof e != "object" && typeof e != "function", ne = Array.isArray, re = (e) => ne(e) || typeof e?.[Symbol.iterator] == "function", ie = "[ 	\n\f\r]", N = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ae = /-->/g, oe = />/g, P = RegExp(`>|${ie}(?:([^\\s"'>=/]+)(${ie}*=${ie}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), se = /'/g, ce = /"/g, le = /^(?:script|style|textarea|title)$/i, ue = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}), P = de(1), fe = de(2), F = Symbol.for("lit-noChange"), I = Symbol.for("lit-nothing"), pe = /* @__PURE__ */ new WeakMap(), L = k.createTreeWalker(k, 129);
-function me(e, t) {
-	if (!re(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return E === void 0 ? t : E.createHTML(t);
+}), F = ue(1), de = ue(2), I = Symbol.for("lit-noChange"), L = Symbol.for("lit-nothing"), fe = /* @__PURE__ */ new WeakMap(), R = A.createTreeWalker(A, 129);
+function pe(e, t) {
+	if (!ne(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return D === void 0 ? t : D.createHTML(t);
 }
-var he = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = M;
+var me = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = N;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === M ? c[1] === "!--" ? o = oe : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = N) : (ue.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = N) : o = se : o === N ? c[0] === ">" ? (o = i ?? M, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? N : c[3] === "\"" ? le : ce) : o === le || o === ce ? o = N : o === oe || o === se ? o = M : (o = N, i = void 0);
-		let d = o === N && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === M ? n + ne : l >= 0 ? (r.push(s), n.slice(0, l) + D + n.slice(l) + O + d) : n + O + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === N ? c[1] === "!--" ? o = ae : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = P) : (le.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = P) : o = oe : o === P ? c[0] === ">" ? (o = i ?? N, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? P : c[3] === "\"" ? ce : se) : o === ce || o === se ? o = P : o === ae || o === oe ? o = N : (o = P, i = void 0);
+		let d = o === P && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === N ? n + te : l >= 0 ? (r.push(s), n.slice(0, l) + O + n.slice(l) + k + d) : n + k + (l === -2 ? t : d);
 	}
-	return [me(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, ge = class e {
+	return [pe(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, he = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = he(t, n);
-		if (this.el = e.createElement(l, r), L.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = me(t, n);
+		if (this.el = e.createElement(l, r), R.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = L.nextNode()) !== null && c.length < s;) {
+		for (; (i = R.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(D)) {
-					let t = u[o++], n = i.getAttribute(e).split(O), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(O)) {
+					let t = u[o++], n = i.getAttribute(e).split(k), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? ve : r[1] === "?" ? ye : r[1] === "@" ? be : B
+						ctor: r[1] === "." ? _e : r[1] === "?" ? ve : r[1] === "@" ? ye : V
 					}), i.removeAttribute(e);
-				} else e.startsWith(O) && (c.push({
+				} else e.startsWith(k) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (ue.test(i.tagName)) {
-					let e = i.textContent.split(O), t = e.length - 1;
+				if (le.test(i.tagName)) {
+					let e = i.textContent.split(k), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = T ? T.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], A()), L.nextNode(), c.push({
+						i.textContent = E ? E.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], j()), R.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], A());
+						i.append(e[t], j());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === te) c.push({
+				if (i.data === ee) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(O, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(k, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += O.length - 1;
+					}), e += k.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = k.createElement("template");
+		let n = A.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
-function R(e, t, n = e, r) {
-	if (t === F) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = j(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = R(e, i._$AS(e, t.values), i, r)), t;
+function z(e, t, n = e, r) {
+	if (t === I) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = M(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = z(e, i._$AS(e, t.values), i, r)), t;
 }
-var _e = class {
+var ge = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -343,28 +343,28 @@ var _e = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? k).importNode(t, !0);
-		L.currentNode = r;
-		let i = L.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? A).importNode(t, !0);
+		R.currentNode = r;
+		let i = R.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new z(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new xe(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new B(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new be(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = L.nextNode(), a++);
+			a !== s?.index && (i = R.nextNode(), a++);
 		}
-		return L.currentNode = k, r;
+		return R.currentNode = A, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, z = class e {
+}, B = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = I, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = L, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -377,7 +377,7 @@ var _e = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = R(this, e, t), j(e) ? e === I || e == null || e === "" ? (this._$AH !== I && this._$AR(), this._$AH = I) : e !== this._$AH && e !== F && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ie(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = z(this, e, t), M(e) ? e === L || e == null || e === "" ? (this._$AH !== L && this._$AR(), this._$AH = L) : e !== this._$AH && e !== I && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? re(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -386,36 +386,36 @@ var _e = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== I && j(this._$AH) ? this._$AA.nextSibling.data = e : this.T(k.createTextNode(e)), this._$AH = e;
+		this._$AH !== L && M(this._$AH) ? this._$AA.nextSibling.data = e : this.T(A.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = ge.createElement(me(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = he.createElement(pe(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new _e(r, this), n = e.u(this.options);
+			let e = new ge(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = pe.get(e.strings);
-		return t === void 0 && pe.set(e.strings, t = new ge(e)), t;
+		let t = fe.get(e.strings);
+		return t === void 0 && fe.set(e.strings, t = new he(e)), t;
 	}
 	k(t) {
-		re(this._$AH) || (this._$AH = [], this._$AR());
+		ne(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(A()), this.O(A()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(j()), this.O(j()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = w(e).nextSibling;
-			w(e).remove(), e = t;
+			let t = T(e).nextSibling;
+			T(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, B = class {
+}, V = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -423,47 +423,47 @@ var _e = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = I, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = I;
+		this.type = 1, this._$AH = L, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = L;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = R(this, e, t, 0), a = !j(e) || e !== this._$AH && e !== F, a && (this._$AH = e);
+		if (i === void 0) e = z(this, e, t, 0), a = !M(e) || e !== this._$AH && e !== I, a && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) s = R(this, r[n + o], t, o), s === F && (s = this._$AH[o]), a ||= !j(s) || s !== this._$AH[o], s === I ? e = I : e !== I && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) s = z(this, r[n + o], t, o), s === I && (s = this._$AH[o]), a ||= !M(s) || s !== this._$AH[o], s === L ? e = L : e !== L && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === I ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === L ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, ve = class extends B {
+}, _e = class extends V {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === I ? void 0 : e;
+		this.element[this.name] = e === L ? void 0 : e;
 	}
-}, ye = class extends B {
+}, ve = class extends V {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== I);
+		this.element.toggleAttribute(this.name, !!e && e !== L);
 	}
-}, be = class extends B {
+}, ye = class extends V {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = R(this, e, t, 0) ?? I) === F) return;
-		let n = this._$AH, r = e === I && n !== I || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== I && (n === I || r);
+		if ((e = z(this, e, t, 0) ?? L) === I) return;
+		let n = this._$AH, r = e === L && n !== L || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== L && (n === L || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, xe = class {
+}, be = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -471,33 +471,33 @@ var _e = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		R(this, e);
+		z(this, e);
 	}
-}, Se = {
-	M: D,
-	P: O,
-	A: te,
+}, xe = {
+	M: O,
+	P: k,
+	A: ee,
 	C: 1,
-	L: he,
-	R: _e,
-	D: ie,
-	V: R,
-	I: z,
-	H: B,
-	N: ye,
-	U: be,
-	B: ve,
-	F: xe
+	L: me,
+	R: ge,
+	D: re,
+	V: z,
+	I: B,
+	H: V,
+	N: ve,
+	U: ye,
+	B: _e,
+	F: be
 };
-(0, C.litHtmlPolyfillSupport)?.(ge, z), (C.litHtmlVersions ??= []).push("3.3.3");
-var Ce = (e, t, n) => {
+(0, w.litHtmlPolyfillSupport)?.(he, B), (w.litHtmlVersions ??= []).push("3.3.3");
+var Se = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new z(t.insertBefore(A(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new B(t.insertBefore(j(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, we = globalThis, V = class extends S {
+}, Ce = globalThis, H = class extends C {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -507,7 +507,7 @@ var Ce = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Ce(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Se(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -516,22 +516,22 @@ var Ce = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return F;
+		return I;
 	}
 };
-V._$litElement$ = !0, V.finalized = !0, we.litElementHydrateSupport?.({ LitElement: V }), (0, we.litElementPolyfillSupport)?.({ LitElement: V }), (we.litElementVersions ??= []).push("4.2.2");
+H._$litElement$ = !0, H.finalized = !0, Ce.litElementHydrateSupport?.({ LitElement: H }), (0, Ce.litElementPolyfillSupport)?.({ LitElement: H }), (Ce.litElementVersions ??= []).push("4.2.2");
 // node_modules/lit-html/directive.js
-var Te = {
+var we = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, Ee = (e) => (...t) => ({
+}, Te = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), De = class {
+}), Ee = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -545,9 +545,9 @@ var Te = {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, { I: Oe } = Se, ke = (e) => e, Ae = () => document.createComment(""), H = (e, t, n) => {
+}, { I: De } = xe, Oe = (e) => e, ke = () => document.createComment(""), U = (e, t, n) => {
 	let r = e._$AA.parentNode, i = t === void 0 ? e._$AB : t._$AA;
-	if (n === void 0) n = new Oe(r.insertBefore(Ae(), i), r.insertBefore(Ae(), i), e, e.options);
+	if (n === void 0) n = new De(r.insertBefore(ke(), i), r.insertBefore(ke(), i), e, e.options);
 	else {
 		let t = n._$AB.nextSibling, a = n._$AM, o = a !== e;
 		if (o) {
@@ -557,34 +557,34 @@ var Te = {
 		if (t !== i || o) {
 			let e = n._$AA;
 			for (; e !== t;) {
-				let t = ke(e).nextSibling;
-				ke(r).insertBefore(e, i), e = t;
+				let t = Oe(e).nextSibling;
+				Oe(r).insertBefore(e, i), e = t;
 			}
 		}
 	}
 	return n;
-}, U = (e, t, n = e) => (e._$AI(t, n), e), je = {}, Me = (e, t = je) => e._$AH = t, Ne = (e) => e._$AH, Pe = (e) => {
+}, W = (e, t, n = e) => (e._$AI(t, n), e), Ae = {}, je = (e, t = Ae) => e._$AH = t, Me = (e) => e._$AH, Ne = (e) => {
 	e._$AR(), e._$AA.remove();
-}, Fe = Ee(class extends De {
+}, Pe = Te(class extends Ee {
 	constructor() {
-		super(...arguments), this.key = I;
+		super(...arguments), this.key = L;
 	}
 	render(e, t) {
 		return this.key = e, t;
 	}
 	update(e, [t, n]) {
-		return t !== this.key && (Me(e), this.key = t), n;
+		return t !== this.key && (je(e), this.key = t), n;
 	}
 });
 // src/scheduler.ts
-function Ie(e) {
-	return P`<svg viewBox="0 0 24 24" aria-hidden="true">
-    ${e ? fe`<path d="M9 2h6M12 2v3m6 2 2-2"/>` : I}
+function Fe(e) {
+	return F`<svg viewBox="0 0 24 24" aria-hidden="true">
+    ${e ? de`<path d="M9 2h6M12 2v3m6 2 2-2"/>` : L}
     <circle cx="12" cy="${e ? 13.5 : 12}" r="${e ? 8.5 : 9.5}"></circle>
     <path d="${e ? "M12 9v5" : "M12 6v6l4 2"}"></path>
   </svg>`;
 }
-var Le = class extends V {
+var Ie = class extends H {
 	static properties = {
 		hass: { attribute: !1 },
 		entity: { attribute: !1 },
@@ -688,28 +688,28 @@ var Le = class extends V {
 	}
 	form() {
 		let e = this.mode === "Timer";
-		return P`<form @submit=${this.save}>
+		return F`<form @submit=${this.save}>
       <div class="row"><strong>${this.editing ? "Edit" : "New"} ${this.mode?.toLowerCase()}</strong>
         <button type="button" ?disabled=${this.busy}
           @click=${() => {
 			this.mode = void 0, this.error = "";
 		}}>Close</button></div>
-      <div class="row">${["on", "off"].map((e) => P`
+      <div class="row">${["on", "off"].map((e) => F`
         <button type="button" aria-pressed=${e === this.power} ?disabled=${!this.supports(e)}
           @click=${() => this.power = e}>Turn ${e}</button>`)}</div>
-      ${e ? P`
+      ${e ? F`
         <div class="row">${[
 			5,
 			15,
 			30,
 			60
-		].map((e) => P`
+		].map((e) => F`
           <button type="button" aria-pressed=${this.minutes === e}
             @click=${() => this.minutes = e}>${e === 60 ? "1 h" : e + "m"}</button>`)}</div>
         <label>Minutes <input type="number" required min="1" max="10080"
           .value=${Number.isNaN(this.minutes) ? "" : String(this.minutes)}
           @input=${(e) => this.minutes = e.target.valueAsNumber}></label>
-      ` : P`
+      ` : F`
         <label>Time <input type="time" required .value=${this.clock}
           @input=${(e) => this.clock = e.target.value}></label>
         <small>Next occurrence · ${this.hass.config.time_zone}</small>
@@ -721,23 +721,23 @@ var Le = class extends V {
 	}
 	render() {
 		let e = this.supports("on") || this.supports("off");
-		return !e && !this.jobs?.length ? I : P`
-      ${this.jobs?.map((e) => P`<div class="row job">
+		return !e && !this.jobs?.length ? L : F`
+      ${this.jobs?.map((e) => F`<div class="row job">
         <button class="entry" ?disabled=${this.busy}
           @click=${() => this.open(e.clock ? "Clock" : "Timer", e)}>
-          ${Ie(!e.clock)}<span>Turn ${e.power}<small>${this.describe(e)}</small></span>
+          ${Fe(!e.clock)}<span>Turn ${e.power}<small>${this.describe(e)}</small></span>
         </button>
         <button ?disabled=${this.busy} @click=${() => this.change({
 			key: e.key,
 			cancel: !0
 		})}>Cancel</button>
       </div>`)}
-      ${this.error ? P`<div role="alert">${this.error}
-        ${this.jobs ? I : P`<button @click=${this.watch}>Retry</button>`}</div>` : I}
-      ${this.mode ? this.form() : this.jobs && e ? P`<div class="row">
-        ${["Clock", "Timer"].map((e) => P`
-          <button ?disabled=${this.busy} @click=${() => this.open(e)}>${Ie(e === "Timer")}${e}</button>`)}
-      </div>` : I}`;
+      ${this.error ? F`<div role="alert">${this.error}
+        ${this.jobs ? L : F`<button @click=${this.watch}>Retry</button>`}</div>` : L}
+      ${this.mode ? this.form() : this.jobs && e ? F`<div class="row">
+        ${["Clock", "Timer"].map((e) => F`
+          <button ?disabled=${this.busy} @click=${() => this.open(e)}>${Fe(e === "Timer")}${e}</button>`)}
+      </div>` : L}`;
 	}
 	static styles = o`
     :host {display:grid;gap:10px;font-size:14px;min-width:0;
@@ -759,12 +759,12 @@ var Le = class extends V {
     [role=alert] {color:var(--error-color);overflow-wrap:anywhere}
   `;
 };
-customElements.get("spire-scheduler") || customElements.define("spire-scheduler", Le);
+customElements.get("spire-scheduler") || customElements.define("spire-scheduler", Ie);
 // src/timer.ts
-function Re(e, t, n) {
-	return !t || !/^(light|switch|fan|media_player)\./.test(t.entity_id) ? I : n.timer !== !1 && e.config?.components.includes("spire") && e.connection ? Fe(t.entity_id, P`<spire-scheduler .hass=${e} .entity=${t}></spire-scheduler>`) : !n.timer || t.entity_id.startsWith("media_player.") && !(Number(t.attributes.supported_features) & 256) ? I : Fe(t.entity_id, P`<spire-countdown .hass=${e} .entity=${t}></spire-countdown>`);
+function Le(e, t, n) {
+	return !t || !/^(light|switch|fan|media_player)\./.test(t.entity_id) ? L : n.timer !== !1 && e.config?.components.includes("spire") && e.connection ? Pe(t.entity_id, F`<spire-scheduler .hass=${e} .entity=${t}></spire-scheduler>`) : !n.timer || t.entity_id.startsWith("media_player.") && !(Number(t.attributes.supported_features) & 256) ? L : Pe(t.entity_id, F`<spire-countdown .hass=${e} .entity=${t}></spire-countdown>`);
 }
-var ze = class extends V {
+var Re = class extends H {
 	static properties = {
 		hass: { attribute: !1 },
 		entity: { attribute: !1 },
@@ -795,11 +795,11 @@ var ze = class extends V {
 	}
 	render() {
 		let e = Math.max(0, Math.ceil(((this.due ?? 0) - Date.now()) / 1e3));
-		return P`<small>Dashboard timer · Keep this card open and awake.</small>
-      ${this.due ? P`<div>Off in ${Math.floor(e / 60)}:${String(e % 60).padStart(2, "0")}
-        <button @click=${this.stop}>Cancel</button></div>` : P`<form @submit=${this.start}><label>Off in <input type="number" name="minutes"
+		return F`<small>Dashboard timer · Keep this card open and awake.</small>
+      ${this.due ? F`<div>Off in ${Math.floor(e / 60)}:${String(e % 60).padStart(2, "0")}
+        <button @click=${this.stop}>Cancel</button></div>` : F`<form @submit=${this.start}><label>Off in <input type="number" name="minutes"
           min="1" max="1440" value="15" required> min</label><button>Start timer</button></form>`}
-      ${this.error ? P`<small role="alert">${this.error}</small>` : I}`;
+      ${this.error ? F`<small role="alert">${this.error}</small>` : L}`;
 	}
 	static styles = o`
     :host{display:block;font-size:14px}
@@ -810,37 +810,37 @@ var ze = class extends V {
     input{width:4em}button{cursor:pointer}
   `;
 };
-customElements.get("spire-countdown") || customElements.define("spire-countdown", ze);
+customElements.get("spire-countdown") || customElements.define("spire-countdown", Re);
 // src/experience.ts
-function W(e) {
+function G(e) {
 	let t = Number(e.transition);
 	return t > 0 ? { transition: Math.min(t, 10) } : {};
 }
-function Be(e) {
+function ze(e) {
 	let t = e.accent;
-	return (Array.isArray(t) && t.length === 3 && t.every(Number.isFinite) ? "--primary-color:rgb(" + t.join(" ") + ");" : "") + "--round:" + Number(e.radius ?? 18) + "px;--opacity:" + (100 - Number(e.transparency ?? 0)) + "%;";
+	return (Array.isArray(t) && t.length === 3 && t.every(Number.isFinite) ? "--primary-color:rgb(" + t.join(" ") + ");" : "") + (Number(e.height) > 0 ? "--spire-height:" + Number(e.height) + "px;" : "") + "--round:" + Number(e.radius ?? 18) + "px;--opacity:" + (100 - Number(e.transparency ?? 0)) + "%;";
 }
-function Ve(e, t) {
-	if (!e.show_changed || !t?.last_changed) return I;
+function Be(e, t) {
+	if (!e.show_changed || !t?.last_changed) return L;
 	let n = new Date(t.last_changed);
-	return Number.isFinite(+n) ? P`<small class="stamp">Changed ${n.toLocaleString([], {
+	return Number.isFinite(+n) ? F`<small class="stamp">Changed ${n.toLocaleString([], {
 		month: "short",
 		day: "numeric",
 		hour: "numeric",
 		minute: "2-digit"
-	})}</small>` : I;
+	})}</small>` : L;
 }
-function G(e) {
+function K(e) {
 	e.haptics && typeof navigator < "u" && navigator.vibrate?.(15);
 }
-function He(e, t, n, r = !1) {
+function Ve(e, t, n, r = !1) {
 	let i = n?.trim() || void 0;
-	if (!i && !t) return I;
+	if (!i && !t) return L;
 	let a = e.themes?.darkMode ? "dark" : "";
-	return P`<ha-state-icon class="backdrop ${r ? "active" : ""} ${a}" aria-hidden="true"
+	return F`<ha-state-icon class="backdrop ${r ? "active" : ""} ${a}" aria-hidden="true"
     .hass=${e} .stateObj=${t} .icon=${i}></ha-state-icon>`;
 }
-var Ue = o`
+var He = o`
   ha-card{display:block;overflow:hidden;position:relative;isolation:isolate;border-radius:var(--round);
     background:color-mix(in srgb,var(--ha-card-background,var(--card-background-color,#fff)) var(--opacity),transparent)}
   .stamp{display:block;font-size:12px;color:var(--secondary-text-color);font-weight:400;margin-top:4px}
@@ -857,7 +857,9 @@ var Ue = o`
   .backdrop.active{color:#000;opacity:.12}
   .backdrop.active.dark{opacity:.4}
   .compact .backdrop{width:100px;height:100px;--mdc-icon-size:100px;right:-16px;top:min(50%,54px)}
-`, We = class {
+  /* In Mini the icon sits left of the button on the right edge, so it stays visible. */
+  .mini .backdrop{width:64px;height:64px;--mdc-icon-size:64px;right:64px;top:min(50%,36px)}
+`, Ue = class {
 	host;
 	holdTimer;
 	tapTimer;
@@ -889,13 +891,13 @@ var Ue = o`
 					let s = { entity_id: a };
 					r === "full" && o === "light" ? await t.callService("light", "turn_on", {
 						brightness_pct: 100,
-						...W(e)
+						...G(e)
 					}, s) : r === "play" && o === "media_player" ? await t.callService(o, "media_play_pause", {}, s) : r === "toggle" && o && [
 						"switch",
 						"light",
 						"fan",
 						"media_player"
-					].includes(o) ? await t.callService(o, n.state === "off" ? "turn_on" : "turn_off", o === "light" ? W(e) : {}, s) : this.error = "This shortcut is unavailable for this entity.";
+					].includes(o) ? await t.callService(o, n.state === "off" ? "turn_on" : "turn_off", o === "light" ? G(e) : {}, s) : this.error = "This shortcut is unavailable for this entity.";
 				} catch (e) {
 					this.error = e.message || "Action failed.";
 				} finally {
@@ -903,7 +905,7 @@ var Ue = o`
 				}
 			}
 		};
-		return P`<button type="button" class="header gesture"
+		return F`<button type="button" class="header gesture"
       @pointerdown=${(t) => {
 			t.button === 0 && (this.skip = !1, this.origin = [t.clientX, t.clientY], clearTimeout(this.holdTimer), e.hold && e.hold !== "none" && (this.holdTimer = setTimeout(() => {
 				this.skip = !0, clearTimeout(this.tapTimer), this.tapTimer = void 0, c(e.hold);
@@ -928,10 +930,10 @@ var Ue = o`
 				this.tapTimer = void 0, n();
 			}, 300);
 		}}>
-      ${r}${Ve(e, n)}
-    </button>${this.error ? P`<div role="alert">${this.error}</div>` : I}`;
+      ${r}${Be(e, n)}
+    </button>${this.error ? F`<div role="alert">${this.error}</div>` : L}`;
 	}
-}, Ge = class {
+}, We = class {
 	host;
 	value;
 	error = "";
@@ -984,7 +986,7 @@ var Ue = o`
 		if (this.pending) return this.flush();
 		n && (this.lastValue = this.value = void 0, this.host.requestUpdate());
 	}
-}, Ke = {
+}, Ge = {
 	entity: "Entity",
 	name: "Display name",
 	live_dimming: "Live dimming",
@@ -994,12 +996,12 @@ var Ue = o`
 	show_volume: "Show volume slider",
 	slider: "Brightness slider position",
 	show_brightness: "Show brightness slider"
-}, K = (e) => ({
+}, q = (e) => ({
 	name: e,
 	default: !0,
 	selector: { boolean: {} }
 });
-function qe(e) {
+function Ke(e) {
 	return {
 		schema: [
 			{
@@ -1011,7 +1013,7 @@ function qe(e) {
 				name: "name",
 				selector: { text: {} }
 			},
-			...e === "light" ? [K("show_brightness"), {
+			...e === "light" ? [q("show_brightness"), {
 				name: "slider",
 				default: "bottom",
 				selector: { select: {
@@ -1024,43 +1026,43 @@ function qe(e) {
 						label: "Right side"
 					}]
 				} }
-			}] : [K("show_state")],
-			...e === "media_player" ? [K("show_now_playing"), K("show_volume")] : [],
-			...!e || e === "light" ? [K("live_dimming")] : [],
-			...!e || e === "media_player" ? [K("live_volume")] : [],
-			...!e || e === "light" ? [Y("dynamic_background", "Light color background", !0), Z("transition", "Power fade (seconds)", 10, 0, .5)] : [],
-			...e === "light" ? [Y("live_color", "Live color and temperature", !0)] : [],
+			}] : [q("show_state")],
+			...e === "media_player" ? [q("show_now_playing"), q("show_volume")] : [],
+			...!e || e === "light" ? [q("live_dimming")] : [],
+			...!e || e === "media_player" ? [q("live_volume")] : [],
+			...!e || e === "light" ? [X("dynamic_background", "Light color background", !0), Q("transition", "Power fade (seconds)", 10, 0, .5)] : [],
+			...e === "light" ? [X("live_color", "Live color and temperature", !0)] : [],
 			...!e || e === "media_player" ? [
-				Y("show_artwork", "Album artwork", !0),
-				Y("show_progress", "Playback progress", !0),
-				Y("collapse_volume", "Collapse volume slider"),
-				Y("sources", "Source selector", !0),
-				Ye("favorite_apps", "Favorite sources or apps (comma-separated names)"),
-				X("remote", "Directional remote", "remote"),
-				Ye("commands", "Remote commands (up, down, left, right, OK, back, home)")
+				X("show_artwork", "Album artwork", !0),
+				X("show_progress", "Playback progress", !0),
+				X("collapse_volume", "Collapse volume slider"),
+				X("sources", "Source selector", !0),
+				Je("favorite_apps", "Favorite sources or apps (comma-separated names)"),
+				Z("remote", "Directional remote", "remote"),
+				Je("commands", "Remote commands (up, down, left, right, OK, back, home)")
 			] : [],
 			...Xe(e)
 		],
-		computeLabel: ({ name: e, label: t }) => t ?? Ke[e],
-		computeHelper: ({ name: t }) => t === "icon" ? "Shown large and faint behind the card. Clear it to use the " + (e === "light" ? "light" : "entity") + "’s own icon." : t === "name" ? "Leave blank to use the entity name." : t === "timer" ? "Without the Spire integration, keep this card open for timers." : t === "commands" ? "Defaults to Android TV commands. Leave blank for Android TV." : t === "favorite_apps" ? "Use the exact names in the player’s source list." : void 0
+		computeLabel: ({ name: e, label: t }) => t ?? Ge[e],
+		computeHelper: ({ name: t }) => t === "icon" ? "Shown large and faint behind the card. Clear it to use the " + (e === "light" ? "light" : "entity") + "’s own icon." : t === "height" ? Ye : t === "name" ? "Leave blank to use the entity name." : t === "timer" ? "Without the Spire integration, keep this card open for timers." : t === "commands" ? "Defaults to Android TV commands. Leave blank for Android TV." : t === "favorite_apps" ? "Use the exact names in the player’s source list." : void 0
 	};
 }
-function Je(e, t) {
+function qe(e, t) {
 	return e.startsWith(t + ".") && e !== "light.all";
 }
-function q(e, t, n, r, i) {
+function J(e, t, n, r, i) {
 	customElements.get(e) || (customElements.define(e, t), typeof window < "u" && (window.customCards ??= [], window.customCards.push({
 		type: e,
 		name: n,
 		description: r,
 		preview: !0,
-		getEntitySuggestion: (t, n) => i && Je(n, i) ? { config: {
+		getEntitySuggestion: (t, n) => i && qe(n, i) ? { config: {
 			type: "custom:" + e,
 			entity: n
 		} } : null
 	})));
 }
-function J(e, t, n, r) {
+function Y(e, t, n, r) {
 	return {
 		name: e,
 		label: t,
@@ -1074,20 +1076,20 @@ function J(e, t, n, r) {
 		} }
 	};
 }
-var Y = (e, t, n = !1) => ({
+var X = (e, t, n = !1) => ({
 	name: e,
 	label: t,
 	default: n,
 	selector: { boolean: {} }
-}), X = (e, t, n) => ({
+}), Z = (e, t, n) => ({
 	name: e,
 	label: t,
 	selector: { entity: { filter: { domain: n } } }
-}), Ye = (e, t) => ({
+}), Je = (e, t) => ({
 	name: e,
 	label: t,
 	selector: { text: {} }
-}), Z = (e, t, n, r, i = 1) => ({
+}), Q = (e, t, n, r, i = 1) => ({
 	name: e,
 	label: t,
 	default: r,
@@ -1097,15 +1099,17 @@ var Y = (e, t, n = !1) => ({
 		step: i,
 		mode: "slider"
 	} }
-});
+}), Ye = "0 lets the layout decide. A card never gets shorter than its contents, so choose Mini for the slimmest card.";
 function Xe(e) {
 	let t = [["details", "More info"], ["none", "Do nothing"]];
 	return e === "room" ? t.unshift(["expand", "Expand or collapse"]) : t.push(["toggle", "Toggle power"]), e && e !== "light" || t.push(["full", "Full brightness"]), e && e !== "media_player" || t.push(["play", "Play or pause"]), [
-		J("layout", "Layout", "standard", [
+		Y("layout", "Layout", "standard", [
+			["mini", "Mini"],
 			["compact", "Compact"],
 			["standard", "Standard"],
 			["expanded", "Expanded"]
 		]),
+		Q("height", "Minimum card height (px)", 400, 0),
 		{
 			name: "icon",
 			label: "Background icon",
@@ -1117,14 +1121,14 @@ function Xe(e) {
 			label: "Accent color",
 			selector: { color_rgb: {} }
 		},
-		Z("radius", "Corner radius (px)", 40, 18),
-		Z("transparency", "Background transparency (%)", 100, 0),
-		Y("show_changed", "Show last change"),
-		Y("haptics", "Haptic feedback"),
-		Y("timer", "Show countdown timer"),
-		J("tap", "Tap name", e === "room" ? "expand" : "details", t),
-		J("double_tap", "Double-tap name", e === "light" ? "full" : "none", t),
-		J("hold", "Hold name", "none", t)
+		Q("radius", "Corner radius (px)", 40, 18),
+		Q("transparency", "Background transparency (%)", 100, 0),
+		X("show_changed", "Show last change"),
+		X("haptics", "Haptic feedback"),
+		X("timer", "Show countdown timer"),
+		Y("tap", "Tap name", e === "room" ? "expand" : "details", t),
+		Y("double_tap", "Double-tap name", e === "light" ? "full" : "none", t),
+		Y("hold", "Hold name", "none", t)
 	];
 }
 // src/entities/get-domain.ts
@@ -1136,7 +1140,7 @@ function Qe(e) {
 	return e.state === "unavailable";
 }
 function $e(e, t, n, r = {}) {
-	return P`
+	return F`
     <button
       class="toggle"
       type="button"
@@ -1150,7 +1154,7 @@ function $e(e, t, n, r = {}) {
 }
 function et(e) {
 	let { label: t, value: n, valueText: r, min: i, disabled: a, sendValue: o, slider: s, live: c } = e, l = (e) => e.target.valueAsNumber;
-	return P`
+	return F`
     <label class="slider">
       <span>${t}</span>
       <span>${s.value === void 0 ? r : s.value + "%"}</span>
@@ -1179,8 +1183,8 @@ function nt(e) {
 }
 var rt = (e, t, n, r) => {
 	let i = t.state === "on", a = nt(t);
-	return P`
-    ${$e(e, t, i, W(n))}
+	return F`
+    ${$e(e, t, i, G(n))}
     ${tt(t) ? et({
 		label: "Brightness",
 		slider: r,
@@ -1190,12 +1194,12 @@ var rt = (e, t, n, r) => {
 		min: 1,
 		disabled: Qe(t),
 		sendValue: (n) => e.callService("light", "turn_on", { brightness_pct: n }, { entity_id: t.entity_id })
-	}) : I}
+	}) : L}
   `;
 }, it = (e) => {
 	let t = Math.floor(e);
 	return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
-}, at = class extends V {
+}, at = class extends H {
 	static properties = {
 		hass: { attribute: !1 },
 		entity: { attribute: !1 },
@@ -1237,29 +1241,29 @@ var rt = (e, t, n, r) => {
 			"BACK",
 			"HOME"
 		];
-		return P`
-      ${this.config.show_progress !== !1 && n > 0 && Number.isFinite(i) ? P`
+		return F`
+      ${this.config.show_progress !== !1 && n > 0 && Number.isFinite(i) ? F`
         <div class="timeline"><span>${it(i)}</span>
-          ${t & 2 ? P`<input type="range" aria-label="Seek" min="0" max=${n}
+          ${t & 2 ? F`<input type="range" aria-label="Seek" min="0" max=${n}
             .value=${String(i)} @input=${(e) => this.seek = e.target.valueAsNumber}
             @pointercancel=${() => this.seek = void 0}
             @change=${(e) => {
 			let t = e.target.valueAsNumber;
 			this.seek = void 0, this.send("media_seek", { seek_position: t });
-		}}>` : P`<progress aria-label="Progress" max=${n} value=${i}></progress>`}
-          <span>${it(n)}</span></div>` : I}
+		}}>` : F`<progress aria-label="Progress" max=${n} value=${i}></progress>`}
+          <span>${it(n)}</span></div>` : L}
       <div class="tools">
-        ${t & 8 ? P`<button aria-pressed=${!!e.is_volume_muted} @click=${() => this.send("volume_mute", { is_volume_muted: !e.is_volume_muted })}>${e.is_volume_muted ? "Unmute" : "Mute"}</button>` : I}
-        ${a.length && this.config.sources !== !1 ? P`<select aria-label="Source"
+        ${t & 8 ? F`<button aria-pressed=${!!e.is_volume_muted} @click=${() => this.send("volume_mute", { is_volume_muted: !e.is_volume_muted })}>${e.is_volume_muted ? "Unmute" : "Mute"}</button>` : L}
+        ${a.length && this.config.sources !== !1 ? F`<select aria-label="Source"
           @change=${(e) => s(e.target.value)}>
           <option disabled ?selected=${!a.includes(String(e.source))}>Source</option>
-          ${a.map((t) => P`<option ?selected=${t === e.source} .value=${t}>${t}</option>`)}
-          </select>` : I}
+          ${a.map((t) => F`<option ?selected=${t === e.source} .value=${t}>${t}</option>`)}
+          </select>` : L}
       </div>
-      ${o.some((e) => a.includes(e)) ? P`<div class="tools">
-        ${o.filter((e) => a.includes(e)).map((t) => P`<button
-          aria-pressed=${t === e.source} @click=${() => s(t)}>${t}</button>`)}</div>` : I}
-      ${this.config.remote?.startsWith("remote.") ? P`<details><summary>Remote</summary><div class="remote">
+      ${o.some((e) => a.includes(e)) ? F`<div class="tools">
+        ${o.filter((e) => a.includes(e)).map((t) => F`<button
+          aria-pressed=${t === e.source} @click=${() => s(t)}>${t}</button>`)}</div>` : L}
+      ${this.config.remote?.startsWith("remote.") ? F`<details><summary>Remote</summary><div class="remote">
         ${[
 			"Up",
 			"Down",
@@ -1268,7 +1272,7 @@ var rt = (e, t, n, r) => {
 			"OK",
 			"Back",
 			"Home"
-		].map((e, t) => P`
+		].map((e, t) => F`
           <button aria-label=${e} @click=${() => this.send("send_command", { command: c[t] || l[t] })}>
           ${[
 			"↑",
@@ -1279,8 +1283,8 @@ var rt = (e, t, n, r) => {
 			"Back",
 			"Home"
 		][t]}</button>`)}
-      </div></details>` : I}
-      ${this.error ? P`<div role="alert">${this.error}</div>` : I}`;
+      </div></details>` : L}
+      ${this.error ? F`<div role="alert">${this.error}</div>` : L}`;
 	}
 	static styles = o`
     :host{display:grid;gap:10px;min-width:0}
@@ -1304,7 +1308,7 @@ var rt = (e, t, n, r) => {
 };
 customElements.get("spire-media-tools") || customElements.define("spire-media-tools", at);
 // src/entities/media-player.ts
-var Q = {
+var $ = {
 	pause: 1,
 	setVolume: 4,
 	previousTrack: 16,
@@ -1312,30 +1316,30 @@ var Q = {
 	turnOn: 128,
 	turnOff: 256,
 	play: 16384
-}, $ = {
+}, ot = {
 	previous: "M19 4 L9 12 L19 20 Z M4 4 H7 V20 H4 Z",
 	play: "M7 4 L20 12 L7 20 Z",
 	pause: "M6 4 H10 V20 H6 Z M14 4 H18 V20 H14 Z",
 	next: "M5 4 L15 12 L5 20 Z M17 4 H20 V20 H17 Z"
 };
-function ot(e, t) {
+function st(e, t) {
 	let n = e.attributes.supported_features;
 	return typeof n == "number" && (n & t) !== 0;
 }
-function st(e) {
+function ct(e) {
 	let { media_title: t, media_artist: n } = e.attributes;
-	return !t && !n ? I : P`
+	return !t && !n ? L : F`
     <div class="now-playing">
-      ${t ? P`<div>${t}</div>` : I}
-      ${n ? P`<div class="state">${n}</div>` : I}
+      ${t ? F`<div>${t}</div>` : L}
+      ${n ? F`<div class="state">${n}</div>` : L}
     </div>
   `;
 }
 // src/entities/index.ts
-var ct = {
+var lt = {
 	light: rt,
 	media_player: (e, t, n, r) => {
-		let i = t.state === "off", a = Qe(t), o = !i && !a, s = t.state === "playing" || t.state === "buffering", c = t.attributes.volume_level, l = (n, r = {}) => e.callService("media_player", n, r, { entity_id: t.entity_id }), u = (e, n, r, i) => ot(t, n) ? P`
+		let i = t.state === "off", a = Qe(t), o = !i && !a, s = t.state === "playing" || t.state === "buffering", c = t.attributes.volume_level, l = (n, r = {}) => e.callService("media_player", n, r, { entity_id: t.entity_id }), u = (e, n, r, i) => st(t, n) ? F`
           <button
             class="media-button"
             type="button"
@@ -1347,7 +1351,7 @@ var ct = {
               <path d=${r}></path>
             </svg>
           </button>
-        ` : I, d = ot(t, o ? Q.turnOff : Q.turnOn), f = ot(t, Q.previousTrack | Q.nextTrack | (s ? Q.pause : Q.play)), p = n.show_volume !== !1 && o && ot(t, Q.setVolume) && typeof c == "number" ? et({
+        ` : L, d = st(t, o ? $.turnOff : $.turnOn), f = st(t, $.previousTrack | $.nextTrack | (s ? $.pause : $.play)), p = n.show_volume !== !1 && o && st(t, $.setVolume) && typeof c == "number" ? et({
 			label: "Volume",
 			slider: r,
 			live: n.live_volume !== !1,
@@ -1356,34 +1360,42 @@ var ct = {
 			min: 0,
 			disabled: a,
 			sendValue: (e) => l("volume_set", { volume_level: e / 100 })
-		}) : I;
-		return P`
-    ${d ? $e(e, t, o) : I}
-    ${n?.show_now_playing === !1 ? I : st(t)}
-    ${!i && f ? P`
+		}) : L;
+		return F`
+    ${d ? $e(e, t, o) : L}
+    ${n?.show_now_playing === !1 ? L : ct(t)}
+    ${!i && f ? F`
           <div class="media-buttons">
-            ${u("Previous", Q.previousTrack, $.previous, "media_previous_track")}
-            ${s ? u("Pause", Q.pause, $.pause, "media_pause") : u("Play", Q.play, $.play, "media_play")}
-            ${u("Next", Q.nextTrack, $.next, "media_next_track")}
+            ${u("Previous", $.previousTrack, ot.previous, "media_previous_track")}
+            ${s ? u("Pause", $.pause, ot.pause, "media_pause") : u("Play", $.play, ot.play, "media_play")}
+            ${u("Next", $.nextTrack, ot.next, "media_next_track")}
           </div>
-        ` : I}
-    ${p !== I && n.collapse_volume ? P`<details><summary>Volume · ${Math.round(Number(c) * 100)}%</summary>${p}</details>` : p}
-    ${o && (Number(t.attributes.supported_features) & 2056 || t.attributes.media_duration || n.remote) ? P`<spire-media-tools .entity=${t} .hass=${e} .config=${n}></spire-media-tools>` : I}
+        ` : L}
+    ${p !== L && n.collapse_volume ? F`<details><summary>Volume · ${Math.round(Number(c) * 100)}%</summary>${p}</details>` : p}
+    ${o && (Number(t.attributes.supported_features) & 2056 || t.attributes.media_duration || n.remote) ? F`<spire-media-tools .entity=${t} .hass=${e} .config=${n}></spire-media-tools>` : L}
   `;
 	},
 	switch: (e, t) => $e(e, t, t.state === "on")
 };
-function lt(e) {
-	return ct[Ze(e)] !== void 0;
+function ut(e) {
+	return lt[Ze(e)] !== void 0;
 }
-var ut = (e, t, n, r) => {
-	let i = ct[Ze(t.entity_id)];
-	return i ? i(e, t, n, r) : I;
-}, dt = o`
+var dt = (e, t, n, r) => {
+	let i = lt[Ze(t.entity_id)];
+	return i ? i(e, t, n, r) : L;
+}, ft = o`
   .blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(25px);
     opacity:.24;pointer-events:none;z-index:-1}
   .cover{float:left;width:64px;height:64px;object-fit:cover;border-radius:12px;margin-right:12px}
   .header{min-height:42px;min-width:0}
+  /* Mini: tighter spacing, with the state beside the name instead of under it. */
+  .mini .content{gap:4px;padding:6px 12px}
+  .mini .header{min-height:32px}
+  .mini .header > span{display:inline}
+  .mini .state{margin-inline-start:6px}
+  .mini .cover{width:32px;height:32px;border-radius:6px;margin-right:8px}
+  .mini .media-button{flex-basis:32px;padding:6px}
+  .mini .slider input{height:20px}
   .compact .content{gap:7px;padding:10px 12px}
   .compact .cover{width:40px;height:40px;border-radius:8px}
   .compact .media-button{flex-basis:38px;padding:8px}
@@ -1398,6 +1410,10 @@ var ut = (e, t, n, r) => {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 16px;
     align-items: center;
+    /* Keeps rows at the top when a minimum height makes the card taller. */
+    align-content: start;
+    box-sizing: border-box;
+    min-height: var(--spire-height, 0px);
     padding: 16px;
     color: var(--primary-text-color);
   }
@@ -1530,17 +1546,17 @@ var ut = (e, t, n, r) => {
     color: var(--error-color);
     overflow-wrap: anywhere;
   }
-`, ft = (e) => {
+`, pt = (e) => {
 	e.target.hidden = !0;
-}, pt = (e) => {
+}, mt = (e) => {
 	e.target.hidden = !1;
-}, mt = class extends V {
-	slider = new Ge(this);
-	actions = new We(this);
-	static styles = [dt, Ue];
+}, ht = class extends H {
+	slider = new We(this);
+	actions = new Ue(this);
+	static styles = [ft, He];
 	static domain;
 	static getConfigForm() {
-		return qe(this.domain);
+		return Ke(this.domain);
 	}
 	static properties = {
 		hass: { attribute: !1 },
@@ -1549,10 +1565,10 @@ var ut = (e, t, n, r) => {
 	};
 	static getStubConfig(e, t, n) {
 		let r = [...t, ...n], i = this.domain;
-		return i ? { entity: r.find((e) => Je(e, i)) ?? i + ".example" } : { entity: r.find(lt) ?? r[0] ?? "light.example" };
+		return i ? { entity: r.find((e) => qe(e, i)) ?? i + ".example" } : { entity: r.find(ut) ?? r[0] ?? "light.example" };
 	}
 	getCardSize() {
-		return this.config?.layout === "compact" ? 2 : this.config?.layout === "expanded" ? 5 : 3;
+		return this.config?.layout === "mini" ? 1 : this.config?.layout === "compact" ? 2 : this.config?.layout === "expanded" ? 5 : 3;
 	}
 	getGridOptions() {
 		return {
@@ -1564,7 +1580,7 @@ var ut = (e, t, n, r) => {
 	setConfig(e) {
 		if (typeof e.entity != "string" || !e.entity.includes(".")) throw Error("Set 'entity' to an entity ID, such as light.desk_lamp");
 		let t = this.constructor.domain;
-		if (t && !Je(e.entity, t)) throw Error("Choose a " + t.replace("_", " ") + " entity.");
+		if (t && !qe(e.entity, t)) throw Error("Choose a " + t.replace("_", " ") + " entity.");
 		(this.config?.entity !== e.entity || this.config.live_volume !== e.live_volume || this.config.live_dimming !== e.live_dimming || this.config.show_volume !== e.show_volume) && this.slider.cancel(), this.actions.cancel(), this.config = e;
 	}
 	shouldUpdate(e) {
@@ -1574,44 +1590,51 @@ var ut = (e, t, n, r) => {
 		return t.connection !== this.hass.connection || t.config !== this.hass.config || t.themes !== this.hass.themes || t.states[n] !== this.hass.states[n] || t.formatEntityState !== this.hass.formatEntityState;
 	}
 	render() {
-		if (!this.hass || !this.config) return I;
+		if (!this.hass || !this.config) return L;
 		let e = this.hass.states[this.config.entity];
-		if (!e) return P`
+		if (!e) return F`
         <ha-card>
           <div class="message">Entity not found: ${this.config.entity}</div>
         </ha-card>
       `;
 		let t = this.config, n = e.attributes, r = e.entity_id.startsWith("media_player.") && e.state !== "off" && t.show_artwork !== !1 && typeof n.entity_picture == "string" && /^(?:\/(?!\/)|https?:\/\/)/i.test(n.entity_picture) ? n.entity_picture : "", i = Array.isArray(n.rgb_color) && n.rgb_color.length === 3 && n.rgb_color.every(Number.isFinite) ? "rgb(" + n.rgb_color.join(" ") + ")" : "#ffbd73", a = t.dynamic_background !== !1 && e.entity_id.startsWith("light.") && (e.state === "on" || this.slider.value !== void 0), o = 6 + (this.slider.value ?? Number(n.brightness ?? 255) / 2.55) * .24;
-		return P`
-      <ha-card class=${t.layout ?? "standard"} style=${Be(t)}
-        @click=${() => G(t)}>
-        ${r && r !== this.failedArt ? P`<img class="blur" alt="" referrerpolicy="no-referrer" src=${r}
+		return F`
+      <ha-card class=${t.layout ?? "standard"} style=${ze(t)}
+        @click=${() => K(t)}>
+        ${r && r !== this.failedArt ? F`<img class="blur" alt="" referrerpolicy="no-referrer" src=${r}
           @error=${() => {
 			this.failedArt = r;
-		}} @load=${pt}>` : He(this.hass, e, t.icon, ["on", "playing"].includes(e.state))}
+		}} @load=${mt}>` : Ve(this.hass, e, t.icon, ["on", "playing"].includes(e.state))}
         <div class="content" style=${a ? "background:linear-gradient(115deg,color-mix(in srgb," + i + " " + o + "%,transparent),transparent)" : ""}>
-          ${this.actions.button(t, this.hass, e, P`
-            ${r ? P`<img class="cover" alt="" referrerpolicy="no-referrer" src=${r}
-              @error=${ft} @load=${pt}>` : I}
+          ${this.actions.button(t, this.hass, e, F`
+            ${r ? F`<img class="cover" alt="" referrerpolicy="no-referrer" src=${r}
+              @error=${pt} @load=${mt}>` : L}
             <span class="name">${t.name?.trim() || (n.friendly_name ?? e.entity_id)}</span>
-            ${t.show_state === !1 ? I : P`<span class="state">${this.hass.formatEntityState(e)}</span>`}
+            ${t.show_state === !1 ? L : F`<span class="state">${this.hass.formatEntityState(e)}</span>`}
           `)}
-          ${ut(this.hass, e, this.config, this.slider)}
-          ${this.slider.error ? P`<div role="alert">${this.slider.error}</div>` : I}
-          ${Re(this.hass, e, t)}
+          ${dt(this.hass, e, this.config, this.slider)}
+          ${this.slider.error ? F`<div role="alert">${this.slider.error}</div>` : L}
+          ${Le(this.hass, e, t)}
         </div>
       </ha-card>
     `;
 	}
-}, ht = class extends mt {
+}, gt = class extends ht {
 	static domain = "media_player";
-}, gt = class extends mt {
+}, _t = class extends ht {
 	static domain = "switch";
 };
-q("spire-card", mt, "Spire Universal Card", "Pick any entity and automatically show its available controls."), q("spire-media-player-card", ht, "Spire Media Player Card", "Choose a speaker or TV for playback, volume and now playing.", ht.domain), q("spire-switch-card", gt, "Spire Switch Card", "Control a switch or smart plug.", gt.domain);
+J("spire-card", ht, "Spire Universal Card", "Pick any entity and automatically show its available controls."), J("spire-media-player-card", gt, "Spire Media Player Card", "Choose a speaker or TV for playback, volume and now playing.", gt.domain), J("spire-switch-card", _t, "Spire Switch Card", "Control a switch or smart plug.", _t.domain);
 // src/spire-light-test.ts
-var _t = (e, t, n) => Math.min(n, Math.max(t, e));
-q("spire-light-test", class extends V {
+var vt = (e, t, n) => Math.min(n, Math.max(t, e)), yt = [
+	["Rose", 350],
+	["Amber", 29],
+	["Yellow", 55],
+	["Mint", 150],
+	["Blue", 210],
+	["Violet", 275]
+];
+J("spire-light-test", class extends H {
 	static properties = {
 		hass: { attribute: !1 },
 		config: { state: !0 },
@@ -1620,43 +1643,57 @@ q("spire-light-test", class extends V {
 		error: { state: !0 },
 		busy: { state: !0 }
 	};
-	actions = new We(this);
-	colors = new Ge(this);
+	actions = new Ue(this);
+	colors = new We(this);
 	colorChannel;
 	favorites = [];
+	presets = yt.map(([, e]) => [e, 80]);
+	swapTimer;
+	swapped = !1;
 	hold;
 	repeat;
 	dimmed = !1;
 	dimValue = 1;
-	brightness = new Ge(this);
+	brightness = new We(this);
 	draft = {};
 	setConfig(e) {
 		if (!/^light\.[a-z0-9_]+$/.test(e.entity) || e.entity === "light.all") throw Error("Choose one light, such as light.desk_lamp");
 		if (this.config?.entity !== e.entity) {
-			this.endDim(!1), this.draft = {}, this.expanded = e.layout === "expanded";
-			try {
-				let t = JSON.parse(localStorage.getItem("spire.colors." + e.entity) ?? "[]");
-				this.favorites = Array.isArray(t) ? t.filter((e) => Array.isArray(e) && e.length === 2 && e.every(Number.isFinite)).slice(0, 8) : [];
-			} catch {
-				this.favorites = [];
-			}
-			this.white = void 0, this.error = "";
+			this.endDim(!1), this.draft = {}, this.expanded = e.layout === "expanded", this.favorites = this.loadColors("colors", e.entity).slice(0, 8);
+			let t = this.loadColors("presets", e.entity);
+			this.presets = yt.map(([, e], n) => t[n] ?? [e, 80]), this.white = void 0, this.error = "";
 		}
 		(this.config?.entity !== e.entity || this.config.live_dimming !== e.live_dimming || this.config.show_brightness !== e.show_brightness || this.config.slider !== e.slider) && this.brightness.cancel(), this.config?.layout !== e.layout && (this.expanded = e.layout === "expanded"), this.actions.cancel(), this.colors.cancel(), this.config = e;
 	}
-	saveColors(e) {
+	loadColors(e, t) {
 		try {
-			localStorage.setItem("spire.colors." + this.config.entity, JSON.stringify(e)), this.favorites = e, this.error = "", this.requestUpdate();
+			let n = JSON.parse(localStorage.getItem("spire." + e + "." + t) ?? "[]");
+			return Array.isArray(n) ? n.filter((e) => Array.isArray(e) && e.length === 2 && e.every(Number.isFinite)) : [];
+		} catch {
+			return [];
+		}
+	}
+	saveColors(e, t = "colors") {
+		try {
+			localStorage.setItem("spire." + t + "." + this.config.entity, JSON.stringify(e)), t === "presets" ? this.presets = e : this.favorites = e, this.error = "", this.requestUpdate();
 		} catch {
 			this.error = "This browser cannot save favorites.";
 		}
 	}
+	pressColor(e) {
+		this.swapped = !1, clearTimeout(this.swapTimer), this.swapTimer = setTimeout(() => {
+			this.swapped = !0, K(this.config), e();
+		}, 550);
+	}
+	cancelColor() {
+		clearTimeout(this.swapTimer), this.swapped = !1;
+	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), this.endDim(!1);
+		super.disconnectedCallback(), this.endDim(!1), this.cancelColor();
 	}
 	beginDim(e, t, n, r) {
 		e.button === 0 && (this.dimmed = !1, r && (e.currentTarget.setPointerCapture(e.pointerId), this.hold = window.setTimeout(() => {
-			this.dimmed = !0, G(this.config), this.dimValue = t;
+			this.dimmed = !0, K(this.config), this.dimValue = t;
 			let e = () => {
 				this.dimValue = Math.max(1, this.dimValue - 4), this.brightness.input(this.dimValue, n, this.config?.live_dimming !== !1), this.dimValue === 1 && window.clearInterval(this.repeat);
 			};
@@ -1667,7 +1704,7 @@ q("spire-light-test", class extends V {
 		clearTimeout(this.hold), clearInterval(this.repeat), this.dimmed && e && t ? this.brightness.commit(this.dimValue, t) : this.dimmed && this.brightness.cancel();
 	}
 	static getConfigForm() {
-		return qe("light");
+		return Ke("light");
 	}
 	static getStubConfig(e, t, n) {
 		return { entity: [...t, ...n].find((e) => e.startsWith("light.") && e !== "light.all") ?? "light.example" };
@@ -1685,9 +1722,9 @@ q("spire-light-test", class extends V {
 		}
 	}
 	render() {
-		if (!this.hass || !this.config) return I;
+		if (!this.hass || !this.config) return L;
 		let e = this.hass.states[this.config.entity];
-		if (!e) return P`<ha-card>Unknown light: ${this.config.entity}</ha-card>`;
+		if (!e) return F`<ha-card>Unknown light: ${this.config.entity}</ha-card>`;
 		let t = e.attributes, n = Array.isArray(t.supported_color_modes) ? t.supported_color_modes : [], r = n.some((e) => [
 			"hs",
 			"xy",
@@ -1697,32 +1734,41 @@ q("spire-light-test", class extends V {
 		].includes(e)), i = n.includes("color_temp"), a = r || i || n.includes("brightness") || n.includes("white"), o = i && (!r || (this.white ?? t.color_mode === "color_temp")), s = e.state === "on", c = !(s || e.state === "off") || !!this.busy, l = this.config.name?.trim() || String(t.friendly_name || e.entity_id), u = Array.isArray(t.hs_color) ? t.hs_color : [32, 53], d = Number(t.min_color_temp_kelvin || 2e3), f = Number(t.max_color_temp_kelvin || 6500), p = this.config.entity, m = (e) => this.hass.callService("light", "turn_on", { brightness_pct: e }, { entity_id: p }), h = {
 			hue: Math.round(u[0]),
 			saturation: Math.round(u[1]),
-			brightness: this.brightness.value ?? _t(Math.round(Number(t.brightness ?? 255) * 100 / 255), 1, 100),
-			kelvin: _t(Number(t.color_temp_kelvin || 3e3), d, f),
+			brightness: this.brightness.value ?? vt(Math.round(Number(t.brightness ?? 255) * 100 / 255), 1, 100),
+			kelvin: vt(Number(t.color_temp_kelvin || 3e3), d, f),
 			...this.draft
-		}, g = s || this.brightness.value !== void 0, { hue: _, saturation: v, kelvin: y, brightness: b } = h, ee = (e) => `color-mix(in srgb,#ffae58,#cce6ff ${100 * (e - d) / Math.max(1, f - d)}%)`, x = (e, t) => `hsl(${e} 100% ${100 - t / 2}%)`, S = this.draft.kelvin !== void 0 || this.draft.hue === void 0 && this.draft.saturation === void 0 && (t.color_mode === "color_temp" || !r) ? ee(y) : x(_, v), C = (e, t) => e === "kelvin" ? { color_temp_kelvin: t } : { hs_color: [e === "hue" ? t : _, e === "saturation" ? t : v] }, w = (e) => (t) => this.hass.callService("light", "turn_on", C(e, t), { entity_id: p }), T = (e, t, n, r, i) => P`
+		}, g = s || this.brightness.value !== void 0, { hue: _, saturation: v, kelvin: y, brightness: b } = h, x = (e) => `color-mix(in srgb,#ffae58,#cce6ff ${100 * (e - d) / Math.max(1, f - d)}%)`, S = (e, t) => `hsl(${e} 100% ${100 - t / 2}%)`, C = this.draft.kelvin !== void 0 || this.draft.hue === void 0 && this.draft.saturation === void 0 && (t.color_mode === "color_temp" || !r) ? x(y) : S(_, v), w = (e, t) => e === "kelvin" ? { color_temp_kelvin: t } : { hs_color: [e === "hue" ? t : _, e === "saturation" ? t : v] }, T = (e) => (t) => this.hass.callService("light", "turn_on", w(e, t), { entity_id: p }), E = (e, t, n, r, i) => F`
       <label class=${e}>
-        ${e === "brightness" ? I : P`<span>${t}</span><output>${h[e]}${i}</output>`}
+        ${e === "brightness" ? L : F`<span>${t}</span><output>${h[e]}${i}</output>`}
         <input type="range" aria-label=${t} min=${n} max=${r} .value=${String(h[e])}
           ?disabled=${c}
           @input=${(t) => {
 			let n = t.target.valueAsNumber;
-			e === "brightness" ? this.brightness.input(n, m, this.config?.live_dimming !== !1) : (this.colorChannel !== e && (this.colors.cancel(), this.colorChannel = e), this.draft[e] = n, this.config?.live_color !== !1 && this.colors.input(n, w(e), !0), this.requestUpdate());
+			e === "brightness" ? this.brightness.input(n, m, this.config?.live_dimming !== !1) : (this.colorChannel !== e && (this.colors.cancel(), this.colorChannel = e), this.draft[e] = n, this.config?.live_color !== !1 && this.colors.input(n, T(e), !0), this.requestUpdate());
 		}}
           @pointercancel=${() => {
 			e === "brightness" ? this.brightness.cancel() : (this.colors.cancel(), this.draft = {}, this.requestUpdate());
 		}}
           @change=${(t) => {
 			let n = t.target.valueAsNumber;
-			return e === "brightness" ? this.brightness.commit(n, m) : this.config?.live_color === !1 ? this.send(C(e, n)) : this.colors.commit(n, w(e)).then(() => {
+			return e === "brightness" ? this.brightness.commit(n, m) : this.config?.live_color === !1 ? this.send(w(e, n)) : this.colors.commit(n, T(e)).then(() => {
 				this.draft[e] === n && delete this.draft[e], this.requestUpdate();
 			});
 		}}>
-      </label>`, E = this.config, D = E.dynamic_background === !1 ? 0 : Math.round(8 + b * .38);
-		return P`<ha-card class=${E.layout ?? "standard"} @click=${() => G(E)}
-      style=${Be(E) + `--glow:${D}%;--bulb:${S};--hue:hsl(${_} 100% 50%);--level:${g ? b : 0}%`}>
+      </label>`, D = (e, t, [n, r], i) => F`<button class=${t}
+      aria-label=${e} title="Hold to replace with the current color" style=${"--sample:" + S(n, r)} ?disabled=${c}
+      @pointerdown=${(e) => {
+			e.button === 0 && this.pressColor(i);
+		}}
+      @pointerup=${() => clearTimeout(this.swapTimer)} @pointerleave=${() => this.cancelColor()}
+      @pointercancel=${() => this.cancelColor()} @contextmenu=${(e) => e.preventDefault()}
+      @click=${() => {
+			this.swapped ? this.swapped = !1 : this.send({ hs_color: [n, r] });
+		}}></button>`, O = this.config, k = O.dynamic_background === !1 ? 0 : Math.round(8 + b * .38);
+		return F`<ha-card class=${O.layout ?? "standard"} @click=${() => K(O)}
+      style=${ze(O) + `--glow:${k}%;--bulb:${C};--hue:hsl(${_} 100% 50%);--level:${g ? b : 0}%`}>
       <div class="lamp ${this.config.show_brightness !== !1 && this.config.slider === "side" ? "side" : ""} ${g ? "on" : ""}">
-        ${He(this.hass, e, E.icon, g)}
+        ${Ve(this.hass, e, O.icon, g)}
         <header>
           <button class="power" aria-label=${l + " power"} role="switch" aria-checked=${s}
             ?disabled=${c} @contextmenu=${(e) => e.preventDefault()}
@@ -1730,67 +1776,51 @@ q("spire-light-test", class extends V {
             @pointerup=${() => this.endDim(!0, m)}
             @pointercancel=${() => this.endDim(!1)}
             @click=${(e) => {
-			this.dimmed && e.detail || this.send(W(E), s), this.dimmed = !1;
+			this.dimmed && e.detail || this.send(G(O), s), this.dimmed = !1;
 		}}>
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
               <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/>
             </svg>
           </button>
-          ${r || i ? P`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
-            @click=${() => this.expanded = !this.expanded}></button>` : I}
+          ${r || i ? F`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
+            @click=${() => this.expanded = !this.expanded}></button>` : L}
         </header>
         ${this.actions.button({
-			...E,
-			double_tap: E.double_tap ?? "full"
-		}, this.hass, e, P`
+			...O,
+			double_tap: O.double_tap ?? "full"
+		}, this.hass, e, F`
           <span class="value">${g && a ? b + "%" : this.hass.formatEntityState(e)}</span>
           <strong>${l}</strong>`)}
-        ${a && this.config.show_brightness !== !1 ? T("brightness", "Brightness", 1, 100, "%") : I}
+        ${a && this.config.show_brightness !== !1 ? E("brightness", "Brightness", 1, 100, "%") : L}
       </div>
-      ${this.expanded && (r || i) ? P`<section>
+      ${this.expanded && (r || i) ? F`<section>
         <header><strong>${l}</strong><button @click=${() => this.expanded = !1}>Done</button></header>
-        ${r && i ? P`<nav>
+        ${r && i ? F`<nav>
           <button aria-pressed=${!o} @click=${() => this.white = !1}>Color</button>
           <button aria-pressed=${o} @click=${() => this.white = !0}>White</button>
-        </nav>` : I}
-        ${o ? T("kelvin", "Temperature", d, f, " K") : P`
-          ${T("hue", "Hue", 0, 360, "°")}${T("saturation", "Saturation", 0, 100, "%")}`}
-        <div class="presets">${(o ? Array.from({ length: 6 }, (e, t) => Math.round(d + (f - d) * t / 5)) : [
-			350,
-			29,
-			55,
-			150,
-			210,
-			275
-		]).map((e, t) => P`<button ?disabled=${c}
-            aria-label=${o ? e + " K" : [
-			"Rose",
-			"Amber",
-			"Yellow",
-			"Mint",
-			"Blue",
-			"Violet"
-		][t]}
-            style=${"--sample:" + (o ? ee(e) : x(e, 80))}
-            @click=${() => this.send(o ? { color_temp_kelvin: e } : { hs_color: [e, 80] })}></button>`)}</div>
-        ${!o && r ? P`<div class="favorites">
+        </nav>` : L}
+        ${o ? E("kelvin", "Temperature", d, f, " K") : F`
+          ${E("hue", "Hue", 0, 360, "°")}${E("saturation", "Saturation", 0, 100, "%")}`}
+        <div class="presets">${o ? Array.from({ length: 6 }, (e, t) => Math.round(d + (f - d) * t / 5)).map((e) => F`
+          <button ?disabled=${c} aria-label=${e + " K"} style=${"--sample:" + x(e)}
+            @click=${() => this.send({ color_temp_kelvin: e })}></button>`) : this.presets.map((e, t) => D(e[0] === yt[t][1] && e[1] === 80 ? yt[t][0] : "Color " + (t + 1), "", e, () => this.saveColors(this.presets.map((e, n) => n === t ? [_, v] : e), "presets")))}</div>
+        ${!o && r ? F`<div class="favorites">
           <button ?disabled=${c || this.favorites.length >= 8}
             @click=${() => this.saveColors([...this.favorites, [_, v]])}>+ Save color</button>
-          ${this.favorites.map(([e, t], n) => P`<span>
-            <button class="saved" aria-label=${"Favorite " + (n + 1)} style=${"--sample:" + x(e, t)} ?disabled=${c}
-              @click=${() => this.send({ hs_color: [e, t] })}></button>
-            <button aria-label=${"Remove favorite " + (n + 1)} @click=${() => this.saveColors(this.favorites.filter((e, t) => t !== n))}>×</button>
+          ${this.favorites.map((e, t) => F`<span>
+            ${D("Favorite " + (t + 1), "saved", e, () => this.saveColors(this.favorites.map((e, n) => n === t ? [_, v] : e)))}
+            <button aria-label=${"Remove favorite " + (t + 1)} @click=${() => this.saveColors(this.favorites.filter((e, n) => n !== t))}>×</button>
           </span>`)}
-        </div>` : I}
-      </section>` : I}
-      ${Re(this.hass, e, E)}
-      ${this.error || this.brightness.error || this.colors.error ? P`<p role="alert">${this.error || this.brightness.error || this.colors.error}</p>` : I}
+        </div>` : L}
+      </section>` : L}
+      ${Le(this.hass, e, O)}
+      ${this.error || this.brightness.error || this.colors.error ? F`<p role="alert">${this.error || this.brightness.error || this.colors.error}</p>` : L}
     </ha-card>`;
 	}
 	static styles = [o`
     ha-card{display:block;overflow:hidden;border-radius:20px;color:var(--primary-text-color);--well:color-mix(in srgb,currentColor 9%,transparent)}
     .lamp,section{position:relative;padding:16px}
-    .lamp{box-sizing:border-box;min-height:184px;overflow:hidden;isolation:isolate}
+    .lamp{box-sizing:border-box;min-height:var(--spire-height,184px);overflow:hidden;isolation:isolate}
     .lamp .backdrop{top:50%}
     .on{background:radial-gradient(ellipse at var(--level) 105%,color-mix(in srgb,var(--bulb) var(--glow),transparent),transparent 70%)}
     .side{padding-right:44px}
@@ -1826,27 +1856,43 @@ q("spire-light-test", class extends V {
     .gesture{display:block;text-align:left;padding:0;position:relative;z-index:1;max-width:100%}
     .value{display:block}
     .power{touch-action:none;user-select:none;-webkit-touch-callout:none}
-    .compact .lamp{min-height:115px;padding:10px 12px 34px}
+    .compact .lamp{min-height:var(--spire-height,115px);padding:10px 12px 34px}
     .compact .side{padding-right:48px}
     .compact header{float:right;gap:6px}
     .compact .value{font-size:25px;line-height:32px;margin:0}
     .compact .gesture{max-width:calc(100% - 100px)}
-    .expanded .lamp{min-height:210px}
+    .expanded .lamp{min-height:var(--spire-height,210px)}
+    /* Mini: one slim row with the power button, name and color dot side by side.
+       "display:contents" removes the header's own box, so its two buttons join
+       that row, and "order" moves the color dot to the end. */
+    .mini .lamp{display:flex;align-items:center;gap:10px;min-height:var(--spire-height,58px);padding:6px 12px 16px}
+    .mini header{display:contents}
+    .mini .lamp button{min-height:36px}
+    .mini .power,.mini .dot{width:36px;flex:none}
+    .mini .dot{order:1}
+    .mini .gesture{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1;min-width:0}
+    .mini strong{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .mini .value{order:1;margin:0;font:400 13px/16px system-ui;color:var(--secondary-text-color)}
+    .mini .stamp{order:2}
+    .mini .brightness input{height:16px}
+    .mini .side{padding:6px 48px 6px 12px}
+    .mini .side input{height:100%}
     .favorites,.favorites span{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
     .favorites span{background:var(--well);border-radius:24px}
     .saved:before{content:"";display:block;background:var(--sample);width:26px;height:26px;border-radius:50%}
     .favorites button{color:var(--primary-color)}
+    .presets button,.saved{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
     spire-countdown,spire-scheduler{padding:14px}
-  `, Ue];
+  `, He];
 }, "Spire Light Card", "Control brightness, color and white temperature for one light.", "light");
 // node_modules/lit-html/directives/repeat.js
-var vt = (e, t, n) => {
+var bt = (e, t, n) => {
 	let r = /* @__PURE__ */ new Map();
 	for (let i = t; i <= n; i++) r.set(e[i], i);
 	return r;
-}, yt = Ee(class extends De {
+}, xt = Te(class extends Ee {
 	constructor(e) {
-		if (super(e), e.type !== Te.CHILD) throw Error("repeat() can only be used in text expressions");
+		if (super(e), e.type !== we.CHILD) throw Error("repeat() can only be used in text expressions");
 	}
 	dt(e, t, n) {
 		let r;
@@ -1862,48 +1908,48 @@ var vt = (e, t, n) => {
 		return this.dt(e, t, n).values;
 	}
 	update(e, [t, n, r]) {
-		let i = Ne(e), { values: a, keys: o } = this.dt(t, n, r);
+		let i = Me(e), { values: a, keys: o } = this.dt(t, n, r);
 		if (!Array.isArray(i)) return this.ut = o, a;
 		let s = this.ut ??= [], c = [], l, u, d = 0, f = i.length - 1, p = 0, m = a.length - 1;
 		for (; d <= f && p <= m;) if (i[d] === null) d++;
 		else if (i[f] === null) f--;
-		else if (s[d] === o[p]) c[p] = U(i[d], a[p]), d++, p++;
-		else if (s[f] === o[m]) c[m] = U(i[f], a[m]), f--, m--;
-		else if (s[d] === o[m]) c[m] = U(i[d], a[m]), H(e, c[m + 1], i[d]), d++, m--;
-		else if (s[f] === o[p]) c[p] = U(i[f], a[p]), H(e, i[d], i[f]), f--, p++;
-		else if (l === void 0 && (l = vt(o, p, m), u = vt(s, d, f)), l.has(s[d])) {
+		else if (s[d] === o[p]) c[p] = W(i[d], a[p]), d++, p++;
+		else if (s[f] === o[m]) c[m] = W(i[f], a[m]), f--, m--;
+		else if (s[d] === o[m]) c[m] = W(i[d], a[m]), U(e, c[m + 1], i[d]), d++, m--;
+		else if (s[f] === o[p]) c[p] = W(i[f], a[p]), U(e, i[d], i[f]), f--, p++;
+		else if (l === void 0 && (l = bt(o, p, m), u = bt(s, d, f)), l.has(s[d])) {
 			if (l.has(s[f])) {
 				let t = u.get(o[p]), n = t === void 0 ? null : i[t];
 				if (n === null) {
-					let t = H(e, i[d]);
-					U(t, a[p]), c[p] = t;
-				} else c[p] = U(n, a[p]), H(e, i[d], n), i[t] = null;
+					let t = U(e, i[d]);
+					W(t, a[p]), c[p] = t;
+				} else c[p] = W(n, a[p]), U(e, i[d], n), i[t] = null;
 				p++;
-			} else Pe(i[f]), f--;
-		} else Pe(i[d]), d++;
+			} else Ne(i[f]), f--;
+		} else Ne(i[d]), d++;
 		for (; p <= m;) {
-			let t = H(e, c[m + 1]);
-			U(t, a[p]), c[p++] = t;
+			let t = U(e, c[m + 1]);
+			W(t, a[p]), c[p++] = t;
 		}
 		for (; d <= f;) {
 			let e = i[d++];
-			e !== null && Pe(e);
+			e !== null && Ne(e);
 		}
-		return this.ut = o, Me(e, c), F;
+		return this.ut = o, je(e, c), I;
 	}
 });
-q("spire-room-card", class extends V {
+J("spire-room-card", class extends H {
 	static properties = {
 		hass: { attribute: !1 },
 		config: { state: !0 },
 		expanded: { state: !0 },
 		error: { state: !0 }
 	};
-	actions = new We(this);
+	actions = new Ue(this);
 	static getConfigForm() {
 		return {
 			schema: [
-				Ye("name", "Room name"),
+				Je("name", "Room name"),
 				{
 					name: "lights",
 					label: "Lights",
@@ -1912,11 +1958,11 @@ q("spire-room-card", class extends V {
 						multiple: !0
 					} }
 				},
-				X("fan", "Ceiling fan", "fan"),
-				X("player", "Media player", "media_player"),
-				X("temperature", "Temperature", "sensor"),
-				X("occupancy", "Occupancy", "binary_sensor"),
-				Z("transition", "Light power fade (seconds)", 10, 0, .5),
+				Z("fan", "Ceiling fan", "fan"),
+				Z("player", "Media player", "media_player"),
+				Z("temperature", "Temperature", "sensor"),
+				Z("occupancy", "Occupancy", "binary_sensor"),
+				Q("transition", "Light power fade (seconds)", 10, 0, .5),
 				...Xe("room"),
 				{
 					name: "timer_target",
@@ -1930,7 +1976,7 @@ q("spire-room-card", class extends V {
 				}
 			],
 			computeLabel: (e) => e.label,
-			computeHelper: (e) => e.name === "icon" ? "Shown large and faint behind the card." : e.name === "timer_target" ? "Select the device this timer controls. Keep the card open without the Spire integration." : void 0
+			computeHelper: (e) => e.name === "height" ? Ye : e.name === "icon" ? "Shown large and faint behind the card." : e.name === "timer_target" ? "Select the device this timer controls. Keep the card open without the Spire integration." : void 0
 		};
 	}
 	static getStubConfig() {
@@ -1943,32 +1989,32 @@ q("spire-room-card", class extends V {
 		this.error = "";
 		let n = e.split(".")[0];
 		try {
-			await this.hass.callService(n, t, n === "light" ? W(this.config) : {}, { entity_id: e });
+			await this.hass.callService(n, t, n === "light" ? G(this.config) : {}, { entity_id: e });
 		} catch (e) {
 			this.error = e.message || "Could not control this device.";
 		}
 	}
 	row(e) {
 		let t = this.hass.states[e];
-		if (!t) return P`<div>${e} · Missing</div>`;
+		if (!t) return F`<div>${e} · Missing</div>`;
 		let n = t.state !== "off", r = !["unavailable", "unknown"].includes(t.state), i = e.startsWith("media_player."), a = Number(t.attributes.supported_features), o = ["playing", "buffering"].includes(t.state);
-		return P`<div class="row">
+		return F`<div class="row">
       <button class="device" @click=${() => this.dispatchEvent(new CustomEvent("hass-more-info", {
 			bubbles: !0,
 			composed: !0,
 			detail: { entityId: e }
 		}))}>${t.attributes.friendly_name || e}
         <small>${this.hass.formatEntityState(t)}</small></button>
-      ${i && n && a & (o ? 1 : 16384) ? P`<button class="chip" ?disabled=${!r}
-        @click=${() => this.send(e, o ? "media_pause" : "media_play")}>${o ? "Pause" : "Play"}</button>` : I}
-      ${!i || a & (n ? 256 : 128) ? P`<button class="chip" aria-pressed=${n && r}
+      ${i && n && a & (o ? 1 : 16384) ? F`<button class="chip" ?disabled=${!r}
+        @click=${() => this.send(e, o ? "media_pause" : "media_play")}>${o ? "Pause" : "Play"}</button>` : L}
+      ${!i || a & (n ? 256 : 128) ? F`<button class="chip" aria-pressed=${n && r}
         aria-label=${String(t.attributes.friendly_name || e) + " power"} ?disabled=${!r}
-        @click=${() => this.send(e, n ? "turn_off" : "turn_on")}>${n && r ? "On" : "Off"}</button>` : I}
+        @click=${() => this.send(e, n ? "turn_off" : "turn_on")}>${n && r ? "On" : "Off"}</button>` : L}
     </div>`;
 	}
 	render() {
 		let e = this.hass, t = this.config;
-		if (!e || !t) return I;
+		if (!e || !t) return L;
 		let n = Array.isArray(t.lights) ? t.lights.filter((e) => e.startsWith("light.")) : [], r = [...new Set([
 			...n,
 			t.fan,
@@ -1978,29 +2024,29 @@ q("spire-room-card", class extends V {
 			i,
 			a
 		].filter(Boolean).sort((e, t) => String(t?.last_changed).localeCompare(String(e?.last_changed)))[0], c = (t) => e.states[t] ? e.formatEntityState(e.states[t]) : "Missing", l = () => this.expanded = !this.expanded;
-		return P`<ha-card class=${t.layout ?? "standard"} style=${Be(t)} @click=${() => G(t)}>
-      ${He(e, void 0, t.icon)}
+		return F`<ha-card class=${t.layout ?? "standard"} style=${ze(t)} @click=${() => K(t)}>
+      ${Ve(e, void 0, t.icon)}
       <div class="row">
-        ${this.actions.button(t, e, s, P`<strong>${t.name || "My room"}</strong>`, l)}
-        ${i ? P`<b>${e.formatEntityState(i)}</b>` : I}
+        ${this.actions.button(t, e, s, F`<strong>${t.name || "My room"}</strong>`, l)}
+        ${i ? F`<b>${e.formatEntityState(i)}</b>` : L}
         <button class="chip" aria-label="Room controls" aria-expanded=${!!this.expanded} @click=${l}>
           ${this.expanded ? "−" : "+"}</button>
       </div>
       <div class="summary">
-        ${a ? P`<span class=${a.state === "on" ? "active" : ""}>${a.state === "on" ? "Occupied" : a.state === "off" ? "Clear" : e.formatEntityState(a)}</span>` : I}
-        ${n.length ? P`<span>${n.filter((t) => e.states[t]?.state === "on").length}/${n.length} lights on</span>` : I}
-        ${t.fan ? P`<span>Fan · ${c(t.fan)}</span>` : I}
-        ${t.player ? P`<span>Media · ${c(t.player)}</span>` : I}
-        ${!r.length && !i && !a ? P`<small>Choose devices in the card editor.</small>` : I}
+        ${a ? F`<span class=${a.state === "on" ? "active" : ""}>${a.state === "on" ? "Occupied" : a.state === "off" ? "Clear" : e.formatEntityState(a)}</span>` : L}
+        ${n.length ? F`<span>${n.filter((t) => e.states[t]?.state === "on").length}/${n.length} lights on</span>` : L}
+        ${t.fan ? F`<span>Fan · ${c(t.fan)}</span>` : L}
+        ${t.player ? F`<span>Media · ${c(t.player)}</span>` : L}
+        ${!r.length && !i && !a ? F`<small>Choose devices in the card editor.</small>` : L}
       </div>
-      ${this.expanded ? yt(r, (e) => e, (e) => this.row(e)) : I}
-      ${this.error ? P`<div role="alert">${this.error}</div>` : I}
-      ${t.timer ? o ? P`<div class="timer">${o.attributes.friendly_name || o.entity_id}
-        ${Re(e, o, t)}</div>` : P`<small>Choose a countdown device in the editor.</small>` : I}
+      ${this.expanded ? xt(r, (e) => e, (e) => this.row(e)) : L}
+      ${this.error ? F`<div role="alert">${this.error}</div>` : L}
+      ${t.timer ? o ? F`<div class="timer">${o.attributes.friendly_name || o.entity_id}
+        ${Le(e, o, t)}</div>` : F`<small>Choose a countdown device in the editor.</small>` : L}
     </ha-card>`;
 	}
-	static styles = [Ue, o`
-    ha-card{padding:18px;color:var(--primary-text-color)}
+	static styles = [He, o`
+    ha-card{padding:18px;color:var(--primary-text-color);box-sizing:border-box;min-height:var(--spire-height,0px)}
     .compact{padding:10px}.expanded{padding:22px}
     .row,.summary{display:flex;align-items:center;gap:8px}
     .summary{flex-wrap:wrap;margin:10px 0;font-size:13px}
@@ -2011,5 +2057,7 @@ q("spire-room-card", class extends V {
     button{cursor:pointer;background:none;border:0;font:inherit;color:inherit;min-height:40px;min-width:40px;padding:0}
     .device,.header{flex:1;text-align:left;overflow-wrap:anywhere}
     small{display:block;color:var(--secondary-text-color)}
+    .mini{padding:4px 12px}.mini .summary{margin:2px 0 6px}
+    .mini button{min-height:32px;min-width:32px}.mini strong,.mini b{font-size:1.05em}
   `];
 }, "Spire Room Card", "See room conditions and expand to control individual devices.");
