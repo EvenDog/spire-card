@@ -1,0 +1,178 @@
+import { LitElement, html, css, nothing } from "lit";
+import type { HomeAssistant, SpireCardConfig } from "./types";
+
+type Channel = "hue" | "saturation" | "kelvin" | "brightness";
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+class SpireLightTest extends LitElement {
+  static properties = {
+    hass: {attribute: false}, config: {state: true}, expanded: {state: true},
+    white: {state: true}, error: {state: true}, busy: {state: true},
+  };
+  declare hass?: HomeAssistant;
+  declare config?: SpireCardConfig & {slider?: "side" | "bottom"};
+  declare expanded: boolean;
+  declare white?: boolean;
+  declare error: string;
+  declare busy: boolean;
+  private draft: Partial<Record<Channel,number>> = {};
+
+  setConfig(config: NonNullable<SpireLightTest["config"]>) {
+    if (!/^light\.[a-z0-9_]+$/.test(config.entity) || config.entity === "light.all")
+      throw new Error("Choose one light, such as light.desk_lamp");
+    if (this.config?.entity !== config.entity) {
+      this.draft = {};
+      this.expanded = false;
+      this.white = undefined;
+      this.error = "";
+    }
+    this.config = config;
+  }
+
+  static getStubConfig(_hass: HomeAssistant, entities: string[], fallback: string[]) {
+    return {entity: [...entities, ...fallback].find(id =>
+      id.startsWith("light.") && id !== "light.all") ?? "light.example"};
+  }
+
+  private async send(data: Record<string,unknown>, off=false) {
+    if (!this.hass || !this.config || this.busy) return;
+    const entity_id = this.config.entity;
+    this.busy = true;
+    this.error = "";
+    try {
+      await this.hass.callService("light", off ? "turn_off" : "turn_on", data, {entity_id});
+    } catch (e) {
+      this.error = (e as Error)?.message || "The light did not respond.";
+    } finally {
+      this.draft = {};
+      this.busy = false;
+    }
+  }
+
+  protected render() {
+    if (!this.hass || !this.config) return nothing;
+    const lamp = this.hass.states[this.config.entity];
+    if (!lamp) return html`<ha-card>Unknown light: ${this.config.entity}</ha-card>`;
+    const a = lamp.attributes;
+    const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
+    const color = modes.some(m => ["hs","xy","rgb","rgbw","rgbww"].includes(m));
+    const temp = modes.includes("color_temp");
+    const dim = color || temp || modes.includes("brightness") || modes.includes("white");
+    const white = temp && (!color || (this.white ?? a.color_mode === "color_temp"));
+    const on = lamp.state === "on";
+    const available = on || lamp.state === "off";
+    const locked = !available || !!this.busy;
+    const name = String(a.friendly_name || lamp.entity_id);
+    const hs = Array.isArray(a.hs_color) ? a.hs_color : [32,53];
+    const lo = Number(a.min_color_temp_kelvin || 2000);
+    const hi = Number(a.max_color_temp_kelvin || 6500);
+    const values = {
+      hue: Math.round(hs[0]), saturation: Math.round(hs[1]),
+      brightness: clamp(Math.round(Number(a.brightness ?? 255)*100/255),1,100),
+      kelvin: clamp(Number(a.color_temp_kelvin || 3000),lo,hi), ...this.draft,
+    };
+    const {hue,saturation,kelvin,brightness} = values;
+    const tint = (k:number) => `color-mix(in srgb,#ffae58,#cce6ff ${100*(k-lo)/Math.max(1,hi-lo)}%)`;
+    const pick = (h:number,s:number) => `hsl(${h} 100% ${100-s/2}%)`;
+    const showTemp = this.draft.kelvin !== undefined ||
+      (this.draft.hue === undefined && this.draft.saturation === undefined && (a.color_mode === "color_temp" || !color));
+    const accent = showTemp ? tint(kelvin) : pick(hue,saturation);
+    const slider = (key:Channel,label:string,min:number,max:number,unit:string) => html`
+      <label class=${key}>
+        ${key==="brightness" ? nothing : html`<span>${label}</span><output>${values[key]}${unit}</output>`}
+        <input type="range" aria-label=${label} min=${min} max=${max} .value=${String(values[key])}
+          ?disabled=${locked}
+          @input=${(e:Event)=>{
+            this.draft[key]=(e.target as HTMLInputElement).valueAsNumber;
+            this.requestUpdate();
+          }}
+          @pointercancel=${()=>{this.draft={};this.requestUpdate()}}
+          @change=${(e:Event)=>{
+            const n=(e.target as HTMLInputElement).valueAsNumber;
+            void this.send(key==="brightness" ? {brightness_pct:n} : key==="kelvin" ?
+              {color_temp_kelvin:n} : {hs_color:[key==="hue"?n:hue,key==="saturation"?n:saturation]});
+          }}>
+      </label>`;
+    return html`<ha-card style=${`--bulb:${accent};--hue:hsl(${hue} 100% 50%);--level:${on?brightness:0}%`}>
+      <div class="lamp ${this.config.slider==="side"?"side":""} ${on?"on":""}">
+        <header>
+          <button class="power" aria-label=${name+" power"} role="switch" aria-checked=${on}
+            ?disabled=${locked} @click=${()=>this.send({},on)}>
+            <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
+              <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/>
+            </svg>
+          </button>
+          ${color||temp ? html`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
+            @click=${()=>this.expanded=!this.expanded}></button>` : nothing}
+        </header>
+        <div class="value">${on && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</div>
+        <strong>${name}</strong>
+        ${dim ? slider("brightness","Brightness",1,100,"%") : nothing}
+      </div>
+      ${this.expanded && (color||temp) ? html`<section>
+        <header><strong>${name}</strong><button @click=${()=>this.expanded=false}>Done</button></header>
+        ${color && temp ? html`<nav>
+          <button aria-pressed=${!white} @click=${()=>this.white=false}>Color</button>
+          <button aria-pressed=${white} @click=${()=>this.white=true}>White</button>
+        </nav>` : nothing}
+        ${white ? slider("kelvin","Temperature",lo,hi," K") : html`
+          ${slider("hue","Hue",0,360,"°")}${slider("saturation","Saturation",0,100,"%")}`}
+        <div class="presets">${(white ? Array.from({length:6},(_,i)=>Math.round(lo+(hi-lo)*i/5)) :
+          [350,29,55,150,210,275]).map((v,i)=>html`<button ?disabled=${locked}
+            aria-label=${white?v+" K":["Rose","Amber","Yellow","Mint","Blue","Violet"][i]}
+            style=${"--sample:"+(white?tint(v):pick(v,80))}
+            @click=${()=>this.send(white?{color_temp_kelvin:v}:{hs_color:[v,80]})}></button>`)}</div>
+      </section>` : nothing}
+      ${this.error ? html`<p role="alert">${this.error}</p>`:nothing}
+    </ha-card>`;
+  }
+
+  static styles = css`
+    ha-card{display:block;overflow:hidden;border-radius:20px;color:var(--primary-text-color);--well:color-mix(in srgb,currentColor 9%,transparent)}
+    .lamp,section{position:relative;padding:16px}
+    .lamp{box-sizing:border-box;min-height:184px;overflow:hidden}
+    .on{background:radial-gradient(ellipse at var(--level) 105%,color-mix(in srgb,var(--bulb) 38%,transparent),transparent 70%)}
+    .side{padding-right:44px}
+    .side.on{background:radial-gradient(ellipse at 105% calc(100% - var(--level)),color-mix(in srgb,var(--bulb) 38%,transparent),transparent 65%)}
+    header,nav,.presets,label{display:flex;align-items:center;justify-content:space-between}
+    button,input{cursor:pointer}
+    button{border:none;background:none;font:inherit;color:inherit;min-height:44px;display:grid;place-items:center}
+    button:disabled,input:disabled{opacity:.55;cursor:default}
+    .power,.dot{width:44px;border-radius:50%}
+    .power{background:var(--well);border:1px solid currentColor}
+    .on .power{color:var(--bulb);background:#22252b;box-shadow:0 0 15px color-mix(in srgb,var(--bulb) 35%,transparent)}
+    .dot:before,.presets button:before{content:"";width:26px;height:26px;border-radius:50%;background:var(--sample,var(--bulb));box-shadow:0 0 0 1px #888}
+    .dot:before{border:3px solid var(--card-background-color,#222)}
+    .value{font:300 36px/48px system-ui;margin-top:7px;overflow-wrap:anywhere}
+    strong{overflow-wrap:anywhere}
+    section{border-top:1px solid var(--divider-color);font-size:14px}
+    nav{background:var(--well);border-radius:14px;padding:3px}
+    nav button,.presets button{flex:1;min-width:0}
+    [aria-pressed=true]{background:var(--card-background-color);border-radius:12px}
+    label{flex-wrap:wrap;margin:14px 0}
+    input{width:100%;margin:0;appearance:none;height:40px;accent-color:var(--bulb);background:var(--track) center/100% 16px no-repeat}
+    .hue{--track:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)}
+    .saturation{--track:linear-gradient(90deg,white,var(--hue))}
+    .kelvin{--track:linear-gradient(90deg,#ffae58,#cce6ff)}
+    .brightness{position:absolute;bottom:0;left:0;right:0;margin:0}
+    .brightness input{height:44px;--track:linear-gradient(to right,var(--bulb) var(--level),var(--well) var(--level));background-size:100% 6px;background-position:bottom}
+    .side .brightness{top:0;left:auto;width:44px}
+    .side input{writing-mode:vertical-lr;direction:rtl;height:100%;--track:linear-gradient(to top,var(--bulb) var(--level),var(--well) var(--level));background-size:6px 100%;background-position:right}
+    input::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;border:3px solid white;background:var(--bulb);box-shadow:0 1px 5px #0008}
+    .brightness input::-webkit-slider-thumb{opacity:0}
+    .brightness input::-moz-range-thumb{opacity:0}
+    p{color:var(--error-color);padding:12px}
+  `;
+}
+if (!customElements.get("spire-light-test")) {
+  customElements.define("spire-light-test", SpireLightTest);
+  if (typeof window !== "undefined") {
+    window.customCards ??= [];
+    window.customCards.push({
+      type: "spire-light-test",
+      name: "Spire Light Card",
+      description: "Control brightness, color and white temperature for one light.",
+      preview: true,
+    });
+  }
+}

@@ -1,0 +1,55 @@
+<!-- Local preview page for "npm run dev". It isn't included in the finished card. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spire Card preview</title>
+    <style>
+      /* light-dark(a, b) uses the first color in light mode and the second in dark. */
+      :root {
+        color-scheme: light dark;
+        --primary-color: light-dark(#0277bd, #4fc3f7);
+        --text-primary-color: light-dark(#ffffff, #10212b);
+        --primary-text-color: light-dark(#1b1b1b, #e6e6e6);
+        --secondary-text-color: light-dark(#5f6368, #a8adb2);
+        --divider-color: light-dark(#d5d8db, #44494e);
+        --error-color: light-dark(#c62828, #ff8a80);
+        --card-background-color: light-dark(#ffffff, #1e2124);
+        background: light-dark(#f2f4f6, #111315);
+        color: var(--primary-text-color);
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      #cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+        gap: 16px;
+        align-items: start;
+        margin: 16px 0;
+      }
+      ha-card {
+        display: block;
+      }
+      #log {
+        padding-left: 24px;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Spire Card preview</h1>
+    <p>These are fake devices. Nothing here connects to Home Assistant.</p>
+    <button id="theme" type="button">Switch light/dark</button>
+    <main id="cards"></main>
+    <h2>Activity (newest first)</h2>
+    <ol id="log" reversed></ol>
+    <script type="module" src="/preview/preview.ts"></script>
+  </body>
+</html>

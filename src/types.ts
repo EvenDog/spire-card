@@ -1,0 +1,67 @@
+// Describes the Home Assistant (HA) data this card uses.
+// An "interface" lists what an object contains so TypeScript can catch mistakes.
+// Interfaces are only used for checking and don't appear in the finished file.
+import type { nothing, TemplateResult } from "lit";
+
+/** One entity's current state, such as a light or sensor. */
+export interface HassEntity {
+  entity_id: string;
+  state: string;
+  // Attributes differ by device. "unknown" makes us check a value before using it.
+  attributes: Record<string, unknown>;
+}
+
+/** The parts of HA's "hass" object that we use. The real object has many more. */
+export interface HomeAssistant {
+  config?: { time_zone: string; components: string[] };
+  connection?: {
+    subscribeMessage<T>(callback: (value: T) => void, message: object): Promise<() => void>;
+  };
+  callWS?(message: object): Promise<unknown>;
+  states: Record<string, HassEntity | undefined>;
+
+  /**
+   * Sends a command to HA. It returns a "promise", which is a result that
+   * arrives later: it succeeds if HA accepts the command and fails if not.
+   */
+  callService(
+    domain: string,
+    service: string,
+    data?: Record<string, unknown>,
+    target?: { entity_id: string },
+  ): Promise<unknown>;
+
+  /** Returns a readable state, including its unit and the user's language. */
+  formatEntityState(entity: HassEntity): string;
+}
+
+/** The settings a user writes in YAML. */
+export interface SpireCardConfig {
+  type: string;
+  entity: string;
+}
+
+/** How a card describes itself in HA's card picker. */
+interface CustomCardEntry {
+  type: string;
+  name: string;
+  description: string;
+  preview: boolean;
+}
+
+// Tells TypeScript about the list HA adds to "window", the browser's shared
+// object. The "?" means the list might not exist yet.
+declare global {
+  interface Window {
+    customCards?: CustomCardEntry[];
+  }
+}
+
+/**
+ * A function that returns the controls for one kind of device.
+ * Each device file exports one. "nothing" is Lit's way to show no content.
+ */
+export type RenderControls = (
+  hass: HomeAssistant,
+  entity: HassEntity,
+) => TemplateResult | typeof nothing;
