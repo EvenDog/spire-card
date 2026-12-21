@@ -1027,7 +1027,7 @@ function Ge(e) {
 			...Je(e)
 		],
 		computeLabel: ({ name: e, label: t }) => t ?? We[e],
-		computeHelper: ({ name: e }) => e === "name" ? "Leave blank to use the entity name." : e === "timer" ? "Without the Spire integration, keep this card open for timers." : e === "commands" ? "Defaults to Android TV commands. Leave blank for Android TV." : e === "favorite_apps" ? "Use the exact names in the player’s source list." : void 0
+		computeHelper: ({ name: t }) => t === "icon" && e === "light" ? "Choose the power button icon or clear it to use the light’s own icon." : t === "name" ? "Leave blank to use the entity name." : t === "timer" ? "Without the Spire integration, keep this card open for timers." : t === "commands" ? "Defaults to Android TV commands. Leave blank for Android TV." : t === "favorite_apps" ? "Use the exact names in the player’s source list." : void 0
 	};
 }
 function Ke(e, t) {
@@ -1093,8 +1093,9 @@ function Je(e) {
 		]),
 		{
 			name: "icon",
-			label: "Icon",
-			selector: { icon: {} }
+			label: e === "light" ? "Power button icon" : "Icon",
+			selector: { icon: {} },
+			...e === "light" ? { context: { icon_entity: "entity" } } : {}
 		},
 		{
 			name: "accent",
@@ -1713,7 +1714,9 @@ J("spire-light-test", class extends H {
             @click=${(e) => {
 			this.dimmed && e.detail || this.send(G(D), s), this.dimmed = !1;
 		}}>
-            <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
+            <ha-state-icon aria-hidden="true" .hass=${this.hass} .stateObj=${e}
+              .icon=${D.icon?.trim() || void 0}></ha-state-icon>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
               <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/>
             </svg>
           </button>
@@ -1722,6 +1725,7 @@ J("spire-light-test", class extends H {
         </header>
         ${this.actions.button({
 			...D,
+			icon: void 0,
 			double_tap: D.double_tap ?? "full"
 		}, this.hass, e, F`
           <span class="value">${g && a ? b + "%" : this.hass.formatEntityState(e)}</span>
@@ -1779,6 +1783,8 @@ J("spire-light-test", class extends H {
     button,input{cursor:pointer}
     button{border:none;background:none;font:inherit;color:inherit;min-height:44px;display:grid;place-items:center}
     button:disabled,input:disabled{opacity:.55;cursor:default}
+    .power ha-state-icon{--mdc-icon-size:24px;color:inherit;pointer-events:none}
+    .power ha-state-icon:not(:defined),.power ha-state-icon:defined + svg{display:none}
     .power,.dot{width:44px;border-radius:50%}
     .power{background:var(--well);border:1px solid currentColor}
     .on .power{color:var(--bulb);background:#22252b;box-shadow:0 0 15px color-mix(in srgb,var(--bulb) 35%,transparent)}

@@ -183,7 +183,27 @@ try {
     ["media_player","select_source",{source:"Radio"},{entity_id:"media_player.study"}],
     ["media_player","media_seek",{seek_position:64},{entity_id:"media_player.study"}],
     ["remote","send_command",{command:"SELECT"},{entity_id:"remote.tv"}]]);
-  await edit(light,{entity:"light.bedroom",layout:"expanded",transition:2,timer:true});
+  // The standalone preview has a bulb fallback until HA defines its icon.
+  const bulb = light.locator(".power svg");
+  assert.ok(await bulb.isVisible());
+  await page.evaluate(()=>customElements.define("ha-state-icon",class extends HTMLElement {}));
+  const icon = light.locator(".power ha-state-icon");
+  assert.ok(await bulb.isHidden());
+  await light.evaluate(async el=>{
+    const lamp=el.hass.states["light.bedroom"];
+    el.hass={...el.hass,states:{...el.hass.states,"light.bedroom":{
+      ...lamp,attributes:{...lamp.attributes,icon:"mdi:lamp"}}}};
+    await el.updateComplete;
+  });
+  assert.equal(await icon.evaluate(el=>el.stateObj.attributes.icon),"mdi:lamp");
+  assert.equal(await icon.evaluate(el=>el.icon),undefined);
+  await edit(light,{entity:"light.bedroom",icon:"mdi:floor-lamp"});
+  assert.equal(await icon.evaluate(el=>el.icon),"mdi:floor-lamp");
+  assert.equal(await light.locator(".gesture ha-icon").count(),0);
+  await edit(light,{entity:"light.bedroom",icon:""});
+  assert.equal(await icon.evaluate(el=>el.icon),undefined);
+  assert.equal(await icon.evaluate(el=>el.stateObj.attributes.icon),"mdi:lamp");
+  await edit(light,{entity:"light.bedroom",layout:"expanded",transition:2,timer:true,icon:"mdi:floor-lamp"});
   await light.locator(".power").click();
   await light.locator(".gesture").dblclick();
   assert.deepEqual(await takeCalls(),[

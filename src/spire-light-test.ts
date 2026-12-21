@@ -197,14 +197,16 @@ class SpireLightTest extends LitElement {
             @pointerup=${()=>this.endDim(true,setBrightness)}
             @pointercancel=${()=>this.endDim(false)}
             @click=${(e:MouseEvent)=>{if(!this.dimmed || !e.detail) void this.send(fade(config),on);this.dimmed=false}}>
-            <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
+            <ha-state-icon aria-hidden="true" .hass=${this.hass} .stateObj=${lamp}
+              .icon=${config.icon?.trim() || undefined}></ha-state-icon>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round">
               <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6m-5 3h4"/>
             </svg>
           </button>
           ${color||temp ? html`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
             @click=${()=>this.expanded=!this.expanded}></button>` : nothing}
         </header>
-        ${this.actions.button({...config,double_tap:config.double_tap??"full"},this.hass,lamp,html`
+        ${this.actions.button({...config,icon:undefined,double_tap:config.double_tap??"full"},this.hass,lamp,html`
           <span class="value">${lit && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</span>
           <strong>${name}</strong>`)}
         ${dim && this.config.show_brightness !== false ? slider("brightness","Brightness",1,100,"%") : nothing}
@@ -248,6 +250,8 @@ class SpireLightTest extends LitElement {
     button,input{cursor:pointer}
     button{border:none;background:none;font:inherit;color:inherit;min-height:44px;display:grid;place-items:center}
     button:disabled,input:disabled{opacity:.55;cursor:default}
+    .power ha-state-icon{--mdc-icon-size:24px;color:inherit;pointer-events:none}
+    .power ha-state-icon:not(:defined),.power ha-state-icon:defined + svg{display:none}
     .power,.dot{width:44px;border-radius:50%}
     .power{background:var(--well);border:1px solid currentColor}
     .on .power{color:var(--bulb);background:#22252b;box-shadow:0 0 15px color-mix(in srgb,var(--bulb) 35%,transparent)}
