@@ -2,6 +2,8 @@
 
 Install two dashboard cards for Home Assistant with a single HACS download. Spire Card controls lights, switches and media players. Spire Light Card adds color and white temperature controls when the lamp supports them.
 
+![Spire Card and Spire Light Card with simulated devices](docs/preview.png)
+
 ## Install with HACS
 
 1. In HACS, open the three-dot menu and select **Custom repositories**.

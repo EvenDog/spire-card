@@ -22,3 +22,11 @@ jobs:
         with:
           name: dashboard-preview
           path: preview.png
+  hacs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: plugin
+          comment: "false"
