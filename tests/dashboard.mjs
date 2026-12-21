@@ -209,6 +209,17 @@ try {
   await edit(plug,{entity:"switch.porch",layout:"compact",tap:"toggle",hold:"details",accent:[30,150,220]});
   await plug.locator(".gesture").click();
   assert.deepEqual(await takeCalls(),[["switch","turn_on",{},{entity_id:"switch.porch"}]]);
+  await page.clock.install();
+  await edit(room,{name:"Study",timer:true,timer_target:"fan.study"});
+  await room.getByRole("spinbutton").fill("1");
+  await room.getByText("Start timer").click();
+  await page.clock.fastForward(61000);
+  assert.deepEqual(await takeCalls(),[["fan","turn_off",{},{entity_id:"fan.study"}]]);
+  await room.getByRole("spinbutton").fill("1");
+  await room.getByText("Start timer").click();
+  await edit(room,{name:"Study",timer:true,timer_target:"light.desk"});
+  await page.clock.fastForward(61000);
+  assert.deepEqual(await takeCalls(),[]);
   assert.deepEqual(errors,[]);
 } finally {
   await browser.close();

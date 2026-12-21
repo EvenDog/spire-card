@@ -52,7 +52,7 @@ export class Gestures {
          content:unknown, expand?:()=>void) {
     const id=entity?.entity_id;
     const domain=id?.split(".")[0];
-    const second=config.double_tap ?? (domain==="light"?"full":"none");
+    const second=config.double_tap ?? "none";
     const run=async(action?:Shortcut)=>{
       if (!action || action==="none") return;
       this.error="";

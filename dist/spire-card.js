@@ -781,19 +781,17 @@ var Re = class extends H {
 	start(e) {
 		e.preventDefault(), this.stop();
 		let t = Number(new FormData(e.currentTarget).get("minutes"));
-		t >= 1 && t <= 1440 && (this.error = "", this.due = Date.now() + t * 6e4, this.interval = window.setInterval(() => {
+		if (!(t >= 1 && t <= 1440)) return;
+		this.error = "";
+		let n = this.entity.entity_id;
+		this.due = Date.now() + t * 6e4, this.interval = window.setInterval(() => {
 			if (!this.due || Date.now() < this.due) {
 				this.requestUpdate();
 				return;
 			}
 			let e = Date.now() - this.due;
-			if (this.stop(), e > 6e4) {
-				this.error = "Timer missed while this dashboard was asleep.";
-				return;
-			}
-			let t = this.entity.entity_id;
-			this.hass.callService(t.split(".")[0], "turn_off", {}, { entity_id: t }).catch(() => this.error = "Could not turn off the device.");
-		}, 1e3));
+			this.stop(), e > 6e4 ? this.error = "Timer missed while this dashboard was asleep." : this.isConnected && this.entity.entity_id === n && this.hass.callService(n.split(".")[0], "turn_off", {}, { entity_id: n }).catch(() => this.error = "Could not turn off the device.");
+		}, 1e3);
 	}
 	render() {
 		let e = Math.max(0, Math.ceil(((this.due ?? 0) - Date.now()) / 1e3));
@@ -857,7 +855,7 @@ var Ve = o`
 		clearTimeout(this.holdTimer), clearTimeout(this.tapTimer), this.origin = void 0, this.tapTimer = void 0, this.error = "";
 	}
 	button(e, t, n, r, i) {
-		let a = n?.entity_id, o = a?.split(".")[0], s = e.double_tap ?? (o === "light" ? "full" : "none"), c = async (r) => {
+		let a = n?.entity_id, o = a?.split(".")[0], s = e.double_tap ?? "none", c = async (r) => {
 			if (r && r !== "none") {
 				this.error = "";
 				try {
@@ -1606,6 +1604,7 @@ J("spire-light-test", class extends H {
 	};
 	actions = new He(this);
 	colors = new Ue(this);
+	colorChannel;
 	favorites = [];
 	hold;
 	repeat;
@@ -1690,7 +1689,7 @@ J("spire-light-test", class extends H {
           ?disabled=${c}
           @input=${(t) => {
 			let n = t.target.valueAsNumber;
-			e === "brightness" ? this.brightness.input(n, m, this.config?.live_dimming !== !1) : (this.draft[e] = n, this.config?.live_color !== !1 && this.colors.input(n, T(e), !0), this.requestUpdate());
+			e === "brightness" ? this.brightness.input(n, m, this.config?.live_dimming !== !1) : (this.colorChannel !== e && (this.colors.cancel(), this.colorChannel = e), this.draft[e] = n, this.config?.live_color !== !1 && this.colors.input(n, T(e), !0), this.requestUpdate());
 		}}
           @pointercancel=${() => {
 			e === "brightness" ? this.brightness.cancel() : (this.colors.cancel(), this.draft = {}, this.requestUpdate());
@@ -1698,7 +1697,7 @@ J("spire-light-test", class extends H {
           @change=${(t) => {
 			let n = t.target.valueAsNumber;
 			return e === "brightness" ? this.brightness.commit(n, m) : this.config?.live_color === !1 ? this.send(w(e, n)) : this.colors.commit(n, T(e)).then(() => {
-				delete this.draft[e], this.requestUpdate();
+				this.draft[e] === n && delete this.draft[e], this.requestUpdate();
 			});
 		}}>
       </label>`, D = this.config, O = D.dynamic_background === !1 ? 0 : Math.round(8 + b * .38);
@@ -1721,7 +1720,10 @@ J("spire-light-test", class extends H {
           ${r || i ? F`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
             @click=${() => this.expanded = !this.expanded}></button>` : L}
         </header>
-        ${this.actions.button(D, this.hass, e, F`
+        ${this.actions.button({
+			...D,
+			double_tap: D.double_tap ?? "full"
+		}, this.hass, e, F`
           <span class="value">${g && a ? b + "%" : this.hass.formatEntityState(e)}</span>
           <strong>${l}</strong>`)}
         ${a && this.config.show_brightness !== !1 ? E("brightness", "Brightness", 1, 100, "%") : L}

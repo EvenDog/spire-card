@@ -21,6 +21,7 @@ class SpireLightTest extends LitElement {
   declare busy: boolean;
   private actions = new Gestures(this);
   private colors = new LiveSlider(this);
+  private colorChannel?: Channel;
   private favorites: number[][]=[];
   private hold?:number;
   private repeat?:number;
@@ -165,6 +166,10 @@ class SpireLightTest extends LitElement {
               this.brightness.input(n, setBrightness, this.config?.live_dimming !== false);
               return;
             }
+            if(this.colorChannel!==key) {
+              this.colors.cancel();
+              this.colorChannel=key;
+            }
             this.draft[key]=n;
             if(this.config?.live_color!==false) this.colors.input(n,sendColor(key),true);
             this.requestUpdate();
@@ -175,7 +180,8 @@ class SpireLightTest extends LitElement {
             if (key === "brightness") return this.brightness.commit(n, setBrightness);
             if (this.config?.live_color===false) return this.send(colorPayload(key,n));
             return this.colors.commit(n,sendColor(key)).then(()=>{
-              delete this.draft[key];this.requestUpdate();
+              if(this.draft[key]===n) delete this.draft[key];
+              this.requestUpdate();
             });
           }}>
       </label>`;
@@ -198,7 +204,7 @@ class SpireLightTest extends LitElement {
           ${color||temp ? html`<button class="dot" aria-label="Light color" aria-expanded=${!!this.expanded}
             @click=${()=>this.expanded=!this.expanded}></button>` : nothing}
         </header>
-        ${this.actions.button(config,this.hass,lamp,html`
+        ${this.actions.button({...config,double_tap:config.double_tap??"full"},this.hass,lamp,html`
           <span class="value">${lit && dim ? brightness+"%" : this.hass.formatEntityState(lamp)}</span>
           <strong>${name}</strong>`)}
         ${dim && this.config.show_brightness !== false ? slider("brightness","Brightness",1,100,"%") : nothing}

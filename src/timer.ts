@@ -32,13 +32,14 @@ class Countdown extends LitElement {
     const minutes=Number(new FormData(e.currentTarget as HTMLFormElement).get("minutes"));
     if(!(minutes>=1 && minutes<=1440)) return;
     this.error="";
+    const entity_id=this.entity.entity_id;
     this.due=Date.now()+minutes*60000;
     this.interval=window.setInterval(()=>{
       if(!this.due || Date.now()<this.due){this.requestUpdate();return}
       const late=Date.now()-this.due;
       this.stop();
       if(late>60000){this.error="Timer missed while this dashboard was asleep.";return}
-      const entity_id=this.entity.entity_id;
+      if(!this.isConnected || this.entity.entity_id!==entity_id) return;
       void this.hass.callService(entity_id.split(".")[0],"turn_off",{},{entity_id})
         .catch(()=>this.error="Could not turn off the device.");
     },1000);
