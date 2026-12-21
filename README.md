@@ -1,32 +1,31 @@
 # Spire Card
 
-Install two dashboard cards for Home Assistant with a single HACS download. Spire Card controls lights, switches and media players. Spire Light Card adds color and white temperature controls when the lamp supports them.
+Install four Home Assistant dashboard cards with a single HACS download. Choose your device and change settings in the visual editor. No YAML required.
 
-![Spire Card and Spire Light Card with simulated devices](docs/preview.png)
+| Search for | Choose | Visual settings |
+| --- | --- | --- |
+| Spire Media Player Card | A speaker, TV or other media player | Display name, device state, track and artist, volume slider |
+| Spire Switch Card | A switch or smart plug | Display name and device state |
+| Spire Light Card | A light | Display name, brightness slider visibility and position |
+| Spire Universal Card | Any entity | Display name and device state, with automatic controls for supported devices |
+
+![Four Spire cards with simulated devices](docs/preview.png)
 
 ## Install with HACS
 
 1. In HACS, open the three-dot menu and select **Custom repositories**.
 2. Add `https://github.com/EvenDog/spire-card` as **Dashboard**. Older HACS versions may call this **Lovelace** or **Plugin**.
 3. Find **Spire Card** in HACS and select **Download**. Refresh the dashboard after the download finishes.
-4. Edit your dashboard and choose **Add card**. Search for **Spire**. Pick a card and replace its example entity with your own.
+4. Edit your dashboard and choose **Add card**. Search for **Spire**. Pick the card you want.
+5. Open **Entity** and search for your device. Check the preview, adjust the switches or dropdowns and select **Save**. To edit later, use the pencil on the card.
 
-In the default UI resource mode, HACS manages the JavaScript resource. If you manage dashboard resources in YAML, add one module using the URL `/hacsfiles/spire-card/spire-card.js`. Both cards share this file.
+Controls depend on the device. Turn on a speaker or TV to see supported playback buttons. The volume slider needs a player that reports its volume and allows setting it. For supported lights, tap the color swatch to change color or white temperature.
 
-## Examples
+### Updating from 1.0.0
 
-```yaml
-type: custom:spire-card
-entity: light.desk
-```
+In HACS, open **Spire Card**, update and reload the dashboard. Existing Spire Card instances now use the **Spire Universal Card** editor. Both original card types retain their saved settings. To get the extra media display options, add a **Spire Media Player Card**. If you see only two cards or a code editor, refresh the app and check for an older Spire resource.
 
-```yaml
-type: custom:spire-light-test
-entity: light.bedroom
-slider: bottom
-```
-
-Use `slider: side` for vertical brightness controls. Tap the color swatch to change color or white temperature.
+In the default UI resource mode, HACS manages the JavaScript resource. If you manage dashboard resources in YAML, add one module using the URL `/hacsfiles/spire-card/spire-card.js`. All four cards share this file.
 
 ## Upgrading from the original Spire integration
 

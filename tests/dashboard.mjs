@@ -36,7 +36,7 @@ try {
     await import("/hacsfiles/spire-card/spire-card.js?hacstag=110");
     window.calls = [];
     const states = {};
-    const hass = {config:{components:[]}, states, formatEntityState:e => e.state === "on" ? "On" : "Off",
+    const hass = {config:{components:[]}, states, formatEntityState:e => e.state[0].toUpperCase() + e.state.slice(1),
       callService:async (...args) => window.calls.push(args)};
     function add(type, entity, name, state, attrs={}) {
       states[entity] = {entity_id:entity, state, attributes:{friendly_name:name, ...attrs}};
@@ -65,6 +65,7 @@ try {
   assert.equal(await page.locator("spire-scheduler").count(),0);
   await page.getByRole("button",{name:"Light color",exact:true}).click();
   await page.getByRole("slider",{name:"Hue",exact:true}).waitFor();
+  assert.equal(await page.getByText("Playing", {exact:true}).count(),1);
   await page.locator("main").screenshot({path:"preview.png"});
   await page.locator("spire-card").first().getByRole("switch").click();
   assert.deepEqual(await page.evaluate(() => window.calls),[["light","turn_off",{},{entity_id:"light.desk"}]]);
